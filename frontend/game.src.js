@@ -15,7 +15,9 @@
     replay: Q.get('replay') === 'true', game: Q.get('game') || '', version: Q.get('version') || '', mode: Q.get('mode') || '', event: Q.get('event') || '', amount: Number(Q.get('amount')) || 0,
   };
   const RGS = URLP.rgs ? (/^https?:\/\//.test(URLP.rgs) ? URLP.rgs : 'https://' + URLP.rgs).replace(/\/+$/, '') : '';
-  const PREVIEW = !RGS;
+  // Offline preview only when asked for (?preview=true, or the single-file preview build). A missing
+  // rgs_url is an error, never a silent fallback to demo credits.
+  const PREVIEW = !RGS && (Q.get('preview') === 'true' || window.BB_PREVIEW === true);
   let SOCIAL = URLP.social;
   const API_MULT = 1e6;
 
@@ -36,7 +38,7 @@
     autoH: ['Autoplay', 'Autoplay'], autoBody: ['Choose how many spins to play automatically. Autoplay stops when a bonus starts or when you press the spin button.', 'Choose how many spins to play automatically. Autoplay stops when a bonus starts or when you press the spin button.'], autoStart: ['Start autoplay', 'Start autoplay'],
     autoLeft: ['Autoplay: {n} left', 'Autoplay: {n} left'],
     insufficient: ['Your balance is too low for this. Lower the bet or add funds.', 'Your balance is too low for this. Lower the play amount or get coins.'],
-    errH: ['Something went wrong', 'Something went wrong'], errSession: ['Your session has expired. Reload the game to continue.', 'Your session has expired. Reload the game to continue.'],
+    errH: ['Something went wrong', 'Something went wrong'], errConnect: ['Could not connect to the game server. Check your connection and reload the game.', 'Could not connect to the game server. Check your connection and reload the game.'], errSession: ['Your session has expired. Reload the game to continue.', 'Your session has expired. Reload the game to continue.'],
     errGeneric: ['The game server could not complete the request ({c}). Reload the game to finish any unfinished round.', 'The game server could not complete the request ({c}). Reload the game to finish any unfinished round.'],
     resume: ['Finishing your last round…', 'Finishing your last round…'],
     preview: ['Offline preview · demo credits · not connected to the RGS', 'Offline preview · demo coins · not connected to the server'],
@@ -49,7 +51,7 @@
   applyTexts();
 
   /* ---------------- money ---------------- */
-  const CUR = { USD: ['$', 2], CAD: ['CA$', 2], JPY: ['¥', 0], EUR: ['€', 2], RUB: ['₽', 2], CNY: ['CN¥', 2], PHP: ['₱', 2], INR: ['₹', 2], IDR: ['Rp', 0], KRW: ['₩', 0], BRL: ['R$', 2], MXN: ['MX$', 2], DKK: ['KR', 2, 1], PLN: ['zł', 2, 1], VND: ['₫', 0, 1], TRY: ['₺', 2], CLP: ['CLP', 0, 1], ARS: ['ARS', 2, 1], PEN: ['S/', 2, 1], XGC: ['GC', 2, 1], XSC: ['SC', 2, 1], XEC: ['SC', 2, 1] };
+  const CUR = { USD: ['$', 2], CAD: ['CA$', 2], JPY: ['¥', 0], EUR: ['€', 2], RUB: ['₽', 2], CNY: ['CN¥', 2], PHP: ['₱', 2], INR: ['₹', 2], IDR: ['Rp', 0], KRW: ['₩', 0], BRL: ['R$', 2], MXN: ['MX$', 2], DKK: ['KR', 2, 1], PLN: ['zł', 2, 1], VND: ['₫', 0, 1], TRY: ['₺', 2], CLP: ['CLP', 0, 1], ARS: ['ARS', 2, 1], PEN: ['S/', 2, 1], XGC: ['GC', 2, 1], XSC: ['SC', 2, 1], XEC: ['SC', 2, 1], BTC: ['BTC', 6, 1] };
   let currency = URLP.currency || 'USD';
   // Amounts are shown exactly: the currency's usual decimals, plus extra digits only when a value
   // (e.g. a sub-cent win) can't be shown exactly with them. exact=false is for count-up animations.
@@ -76,7 +78,7 @@
     const vw = innerWidth, vh = innerHeight;
     const land = vw / vh >= 1.0;
     stage.classList.toggle('land', land); stage.classList.toggle('port', !land);
-    const W = land ? 1280 : 460, H = land ? 720 : 900;
+    const W = land ? 1280 : 460, H = land ? 720 : 960;
     const s = Math.min(vw / W, vh / H);
     stage.style.transform = `translate(-50%, -50%) scale(${s})`;
     sizeCanvas(fx); sizeCanvas(amb);
@@ -430,13 +432,14 @@
   function showError(e) {
     auto = 0; updateAuto();
     const code = (e && (e.code || e.error)) || 'ERR_GEN';
-    const msg = code === 'ERR_IPB' ? t('insufficient') : (code === 'ERR_IS' || code === 'ERR_ATE') ? t('errSession') : t('errGeneric', { c: code });
+    const msg = code === 'ERR_IPB' ? t('insufficient') : (code === 'ERR_IS' || code === 'ERR_ATE') ? t('errSession') : (code === 'ERR_NETWORK' || code === 'ERR_NO_RGS') ? t('errConnect') : t('errGeneric', { c: code });
     modal(t('errH'), `<p>${msg}</p>`);
   }
 
   /* ---------------- RGS client (or offline preview) ---------------- */
   async function http(path, body) {
     let res, data = {};
+    if (!RGS) throw { code: 'ERR_NO_RGS' };
     try { res = await fetch(RGS + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { method: 'GET' }); }
     catch (e) { throw { code: 'ERR_NETWORK' }; }
     try { data = await res.json(); } catch (e) {}
@@ -583,7 +586,7 @@
           featureName = ev.feature; auto = 0; updateAuto(); pace = 0.75;
           const secret = ev.feature === 'banger';
           SND.setMood(secret ? 'banger' : 'bonus'); SND.sfx('fanfare'); rain(secret ? 4 : 2, secret ? 2500 : 1200);
-          await overlay(FEATURE_LABEL[ev.feature].toUpperCase().replace(' ', '<br>'), null, `${ev.totalSpins} free spins${ev.startMult > 1 ? ' · starts at ' + ev.startMult + '×' : ''}${secret ? ' · pays at least 1,000×' : ''}`, secret, secret ? 3200 : 2400, 'wipe');
+          await overlay(FEATURE_LABEL[ev.feature].toUpperCase().replace(' ', '<br>'), null, `${ev.totalSpins} free spins${ev.startMult > 1 ? ' · starts at ' + ev.startMult + '×' : ''}${secret ? (SOCIAL ? ' · wins at least 1,000×' : ' · pays at least 1,000×') : ''}`, secret, secret ? 3200 : 2400, 'wipe');
           $('fsbar').hidden = false; $('fsbar').classList.toggle('secret', secret);
           $('fsLeft').textContent = t('spinsLeft', { f: FEATURE_LABEL[ev.feature], n: ev.totalSpins }); $('fsWin').textContent = money(0); spinCounter(ev.totalSpins);
           break;
@@ -675,7 +678,7 @@
       <p>Land 4 or more Scatters on the first drop of a base-game, Feature Spins or Cannon Spin spin, without help from tumbles or the Bonus Cannon, to trigger the Banana Banger instead of Jaynanas: ${C.secretSpins} free spins with the multiplier starting at ${C.secretStartMult}× (or higher, if the triggering spin's multiplier was already higher), on reels loaded with premium symbols and extra Wilds. 3 or more Scatters add ${C.secretRetrigger} spins. The Banana Banger always ${pays} at least ${C.secretMin.toLocaleString('en-US')}× ${bet}. It cannot be triggered from the Jaynanas or Barrage Spins ${so ? 'features' : 'buys'}.</p>
       <h3>Game modes</h3>
       <table><tr><th>Mode</th><th>${so ? 'Amount' : 'Cost'}</th><th>RTP</th><th>Max win</th></tr>${modes}</table>
-      <p><b>Feature Spins</b> (${costOf('feature')}× ${bet} per spin): Scatters land more often and the Bonus Cannon fires 3× as often, so Jaynanas trigger about ${CFG.featureBoost}× as often and the Banana Banger about ${CFG.bangerBoost}× as often.</p>
+      <p><b>Feature Spins</b> (${costOf('feature')}× ${bet} per spin): Scatters land more often and the Bonus Cannon fires about ${+(C.bonusCannonBoost / C.bonusCannon).toFixed(1)}× as often, so Jaynanas trigger about ${CFG.featureBoost}× as often and the Banana Banger about ${CFG.bangerBoost}× as often.</p>
       <p><b>Cannon Spin</b> (${costOf('cannon')}× ${bet}): a single spin where the Wild Cannon always fires, landing 3 to 5 Wild Peels.</p>
       <p><b>Jaynanas</b> (${costOf('jaynanas')}× ${bet}): instantly triggers Jaynanas with 3, 4 or 5 Scatters.</p>
       <p><b>Barrage Spins</b> (${costOf('barrage')}× ${bet}): instantly triggers Jaynanas with the multiplier starting at ${C.superStartMult}× (or higher, if the triggering spin's multiplier was already higher).</p>

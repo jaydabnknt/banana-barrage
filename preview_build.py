@@ -6,6 +6,7 @@ css = open(F + 'style.css').read()
 b64 = lambda p: base64.b64encode(open(F + p, 'rb').read()).decode()
 for f in ['LilitaOne-Regular.ttf', 'Baloo2-wght.ttf']: css = css.replace(f'url("fonts/{f}")', f'url("data:font/ttf;base64,{b64("fonts/" + f)}")')
 cfg = open(F + 'config.js').read()
+cfg += '\nwindow.BB_PREVIEW = true;\n'  # the single-file demo runs offline on purpose
 for m in re.findall(r'"url": "(audio/[^"]+)"', cfg): cfg = cfg.replace(f'"url": "{m}"', f'"url": "data:audio/mpeg;base64,{b64(m)}"')
 html = html.replace('<link rel="stylesheet" href="style.css">', '<style>\n' + css + '\n</style>')
 for s in ['engine.js', 'scene.js', 'renderer.js', 'book.js', 'config.js', 'game.js']:
