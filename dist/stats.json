@@ -1,0 +1,355 @@
+{
+  "target": 0.96,
+  "modes": [
+    {
+      "mode": "base",
+      "cost": 1,
+      "books": 270300,
+      "nonZeroWeight": 270300,
+      "rtp": 0.96,
+      "hitRate": 0.4175,
+      "oneInHit": 2.4,
+      "stdDevPerCost": 34.195,
+      "maxWinX": 50000,
+      "maxWinOneIn": 8319398,
+      "featureOneIn": 380,
+      "bangerOneIn": 68002,
+      "rawRtpBeforeFit": 0.9983,
+      "fitFactor": 0.9341,
+      "winRanges": [
+        {
+          "range": "0x",
+          "oneIn": 2
+        },
+        {
+          "range": "0.01-1x",
+          "oneIn": 3
+        },
+        {
+          "range": "1-5x",
+          "oneIn": 25
+        },
+        {
+          "range": "5-20x",
+          "oneIn": 53
+        },
+        {
+          "range": "20-100x",
+          "oneIn": 104
+        },
+        {
+          "range": "100-500x",
+          "oneIn": 1135
+        },
+        {
+          "range": "500-1000x",
+          "oneIn": 35251
+        },
+        {
+          "range": "1000-2500x",
+          "oneIn": 198424
+        },
+        {
+          "range": "2500-5000x",
+          "oneIn": 117574
+        },
+        {
+          "range": "5000-10000x",
+          "oneIn": 1239963
+        },
+        {
+          "range": "10000-25000x",
+          "oneIn": 2606322
+        },
+        {
+          "range": "25000-49999.99x",
+          "oneIn": 2551957
+        },
+        {
+          "range": "50000x",
+          "oneIn": 8319398
+        }
+      ]
+    },
+    {
+      "mode": "feature",
+      "cost": 1.41,
+      "books": 270300,
+      "nonZeroWeight": 270300,
+      "rtp": 0.96,
+      "hitRate": 0.4346,
+      "oneInHit": 2.3,
+      "stdDevPerCost": 37.103,
+      "maxWinX": 50000,
+      "maxWinOneIn": 5003532,
+      "featureOneIn": 136,
+      "bangerOneIn": 23149,
+      "rawRtpBeforeFit": 0.9607,
+      "fitFactor": 0.9988,
+      "winRanges": [
+        {
+          "range": "0x",
+          "oneIn": 2
+        },
+        {
+          "range": "0.01-1x",
+          "oneIn": 3
+        },
+        {
+          "range": "1-5x",
+          "oneIn": 25
+        },
+        {
+          "range": "5-20x",
+          "oneIn": 51
+        },
+        {
+          "range": "20-100x",
+          "oneIn": 83
+        },
+        {
+          "range": "100-500x",
+          "oneIn": 568
+        },
+        {
+          "range": "500-1000x",
+          "oneIn": 29410
+        },
+        {
+          "range": "1000-2500x",
+          "oneIn": 66883
+        },
+        {
+          "range": "2500-5000x",
+          "oneIn": 39967
+        },
+        {
+          "range": "5000-10000x",
+          "oneIn": 421360
+        },
+        {
+          "range": "10000-25000x",
+          "oneIn": 999165
+        },
+        {
+          "range": "25000-49999.99x",
+          "oneIn": 998211
+        },
+        {
+          "range": "50000x",
+          "oneIn": 5003532
+        }
+      ]
+    },
+    {
+      "mode": "cannon",
+      "cost": 1.95,
+      "books": 215300,
+      "nonZeroWeight": 215300,
+      "rtp": 0.96,
+      "hitRate": 0.9388,
+      "oneInHit": 1.07,
+      "stdDevPerCost": 26.933,
+      "maxWinX": 50000,
+      "maxWinOneIn": 4001423,
+      "featureOneIn": 197,
+      "bangerOneIn": 61433,
+      "rawRtpBeforeFit": 0.9603,
+      "fitFactor": 0.9942,
+      "winRanges": [
+        {
+          "range": "0x",
+          "oneIn": 16
+        },
+        {
+          "range": "0.01-1x",
+          "oneIn": 1
+        },
+        {
+          "range": "1-5x",
+          "oneIn": 11
+        },
+        {
+          "range": "5-20x",
+          "oneIn": 29
+        },
+        {
+          "range": "20-100x",
+          "oneIn": 54
+        },
+        {
+          "range": "100-500x",
+          "oneIn": 677
+        },
+        {
+          "range": "500-1000x",
+          "oneIn": 28400
+        },
+        {
+          "range": "1000-2500x",
+          "oneIn": 184646
+        },
+        {
+          "range": "2500-5000x",
+          "oneIn": 115282
+        },
+        {
+          "range": "5000-10000x",
+          "oneIn": 812916
+        },
+        {
+          "range": "10000-25000x",
+          "oneIn": 861315
+        },
+        {
+          "range": "25000-49999.99x",
+          "oneIn": 909414
+        },
+        {
+          "range": "50000x",
+          "oneIn": 4001423
+        }
+      ]
+    },
+    {
+      "mode": "jaynanas",
+      "cost": 61,
+      "books": 105300,
+      "nonZeroWeight": 105300,
+      "rtp": 0.96,
+      "hitRate": 0.9972,
+      "oneInHit": 1,
+      "stdDevPerCost": 2.483,
+      "maxWinX": 50000,
+      "maxWinOneIn": 299307,
+      "featureOneIn": 1,
+      "bangerOneIn": null,
+      "rawRtpBeforeFit": 0.9587,
+      "fitFactor": 1.0036,
+      "winRanges": [
+        {
+          "range": "0x",
+          "oneIn": 361
+        },
+        {
+          "range": "0.01-1x",
+          "oneIn": 15
+        },
+        {
+          "range": "1-5x",
+          "oneIn": 13
+        },
+        {
+          "range": "5-20x",
+          "oneIn": 6
+        },
+        {
+          "range": "20-100x",
+          "oneIn": 2
+        },
+        {
+          "range": "100-500x",
+          "oneIn": 5
+        },
+        {
+          "range": "500-1000x",
+          "oneIn": 1919
+        },
+        {
+          "range": "1000-2500x",
+          "oneIn": 67139
+        },
+        {
+          "range": "2500-5000x",
+          "oneIn": 194103
+        },
+        {
+          "range": "5000-10000x",
+          "oneIn": 119663
+        },
+        {
+          "range": "10000-25000x",
+          "oneIn": 90596
+        },
+        {
+          "range": "25000-49999.99x",
+          "oneIn": 176582
+        },
+        {
+          "range": "50000x",
+          "oneIn": 299307
+        }
+      ]
+    },
+    {
+      "mode": "barrage",
+      "cost": 82,
+      "books": 105300,
+      "nonZeroWeight": 105300,
+      "rtp": 0.96,
+      "hitRate": 0.9985,
+      "oneInHit": 1,
+      "stdDevPerCost": 2.444,
+      "maxWinX": 50000,
+      "maxWinOneIn": 149278,
+      "featureOneIn": 1,
+      "bangerOneIn": null,
+      "rawRtpBeforeFit": 0.9577,
+      "fitFactor": 1.0075,
+      "winRanges": [
+        {
+          "range": "0x",
+          "oneIn": 673
+        },
+        {
+          "range": "0.01-1x",
+          "oneIn": 98
+        },
+        {
+          "range": "1-5x",
+          "oneIn": 37
+        },
+        {
+          "range": "5-20x",
+          "oneIn": 8
+        },
+        {
+          "range": "20-100x",
+          "oneIn": 2
+        },
+        {
+          "range": "100-500x",
+          "oneIn": 4
+        },
+        {
+          "range": "500-1000x",
+          "oneIn": 966
+        },
+        {
+          "range": "1000-2500x",
+          "oneIn": 29015
+        },
+        {
+          "range": "2500-5000x",
+          "oneIn": 174594
+        },
+        {
+          "range": "5000-10000x",
+          "oneIn": 72115
+        },
+        {
+          "range": "10000-25000x",
+          "oneIn": 62433
+        },
+        {
+          "range": "25000-49999.99x",
+          "oneIn": 96997
+        },
+        {
+          "range": "50000x",
+          "oneIn": 149278
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "banana-barrage",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Banana Barrage: a 5x4 tumble slot for Stake Engine",
+  "engines": { "node": ">=22.15" },
+  "scripts": {
+    "gen": "node gen.js build/math",
+    "build": "node build.js",
+    "validate": "node --max-old-space-size=4000 validate.js build/math",
+    "rgs": "node --max-old-space-size=5000 mockrgs.js 8790"
+  }
+}

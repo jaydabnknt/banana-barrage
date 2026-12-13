@@ -1,0 +1,34 @@
+{
+  "modes": [
+    {
+      "name": "base",
+      "cost": 1,
+      "events": "books_base.jsonl.zst",
+      "weights": "lookUpTable_base_0.csv"
+    },
+    {
+      "name": "feature",
+      "cost": 1.41,
+      "events": "books_feature.jsonl.zst",
+      "weights": "lookUpTable_feature_0.csv"
+    },
+    {
+      "name": "cannon",
+      "cost": 1.95,
+      "events": "books_cannon.jsonl.zst",
+      "weights": "lookUpTable_cannon_0.csv"
+    },
+    {
+      "name": "jaynanas",
+      "cost": 61,
+      "events": "books_jaynanas.jsonl.zst",
+      "weights": "lookUpTable_jaynanas_0.csv"
+    },
+    {
+      "name": "barrage",
+      "cost": 82,
+      "events": "books_barrage.jsonl.zst",
+      "weights": "lookUpTable_barrage_0.csv"
+    }
+  ]
+}
