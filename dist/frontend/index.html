@@ -9,7 +9,7 @@
 <body>
 <div id="scene" aria-hidden="true"></div>
 <canvas id="amb"></canvas>
-<div class="loading" id="loading">Peeling…</div>
+<div class="loading" id="loading"><span>Loading…</span></div>
 <div id="viewport">
   <div id="stage" class="land">
     <div class="col" id="left">
@@ -20,7 +20,7 @@
       <div class="meterbox">
         <div class="badge" id="badge">1×</div>
         <div class="ripe">
-          <div class="lab"><span data-t="ripeness"></span><span id="ripeLab"></span></div>
+          <div class="lab"><span id="ripeLab"></span></div>
           <div class="track"><div class="fill" id="fill"></div></div>
           <div class="tiny" data-t="doubles"></div>
         </div>
@@ -60,26 +60,26 @@
       <div class="controlbox" id="controls">
         <div class="ctrl">
           <div class="bet">
-            <button class="rb" id="betDown" aria-label="Lower">−</button>
-            <div><b id="betTxt"></b><span class="tiny" data-t="betLabel"></span></div>
-            <button class="rb" id="betUp" aria-label="Raise">+</button>
+            <button class="rb" id="betDown" aria-label="Lower bet">−</button>
+            <div><b id="betTxt"></b><span class="tiny" id="betSub"></span></div>
+            <button class="rb" id="betUp" aria-label="Raise bet">+</button>
           </div>
           <button class="spin" id="spinBtn"></button>
           <div class="right">
-            <button class="rb" id="auto" aria-pressed="false">∞</button>
-            <button class="rb" id="turbo" aria-pressed="false">»</button>
+            <button class="rb" id="auto" aria-pressed="false" aria-label="Autoplay" title="Autoplay">∞</button>
+            <button class="rb" id="turbo" aria-pressed="false" aria-label="Turbo" title="Turbo">»</button>
           </div>
         </div>
         <button class="feat" id="feat" aria-pressed="false"><span><b data-t="featName"></b><span class="d" id="featD"></span></span><span class="sw"></span></button>
         <div class="buy" id="buys">
-          <button id="buyCannon"><b data-t="cannonName"></b><span id="pCannon"></span></button>
-          <button id="buyJay"><b data-t="jayName"></b><span id="pJay"></span></button>
-          <button id="buyBarrage"><b data-t="barrageName"></b><span id="pBarrage"></span></button>
+          <button id="buyCannon"><b data-t="cannonName"></b><small id="dCannon"></small><span id="pCannon"></span></button>
+          <button id="buyJay"><b data-t="jayName"></b><small id="dJay"></small><span id="pJay"></span></button>
+          <button id="buyBarrage"><b data-t="barrageName"></b><small id="dBarrage"></small><span id="pBarrage"></span></button>
         </div>
         <div class="iconrow">
           <button class="rb" id="musicBtn"></button>
           <button class="rb" id="sfxBtn"></button>
-          <button class="rb" id="infoBtn">i</button>
+          <button class="rb" id="infoBtn" aria-label="Game rules" title="Game rules">i</button>
         </div>
       </div>
       <div class="replaybar" id="replaybar" hidden>

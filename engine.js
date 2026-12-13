@@ -5,8 +5,8 @@
   // 0 Crown Banana, 1 Bunch, 2 Banana Split, 3 Peeled Banana, 4 Choco Pop, 5 Milkshake, 6 Banana Bread, 7 Green Banana, 8 Slices, 9 Wild Peel, 10 Banana Boat scatter
   const CFG = {
     scale: 0.0112,
-    buy: { cannon: 2.2, bonus: 75, super: 100 },
-    boostCost: 1.57,
+    buy: { cannon: 2, bonus: 60, super: 80 },
+    boostCost: 1.5,
     pays: [
       [0.5, 1.5, 5],
       [0.4, 1.0, 3],
@@ -25,7 +25,7 @@
     wildCannonBase: 0.10,
     wildCannonFS: 0.14,
     bonusCannon: 0.0011,
-    bonusCannonBoost: 0.0042,
+    bonusCannonBoost: 0.0055,
     multCap: 256,
     multCapFS: 256,
     multCapSecret: 256,
@@ -116,7 +116,7 @@
     const res = { kind, wildCannon: null, bonusCannon: null, steps: [], win: 0, preCannon: g.map(c => c.slice()) };
 
     if (opts.forceWildCannon || rng() < (paid ? CFG.wildCannonBase : CFG.wildCannonFS)) {
-      const n = opts.forceWildCannon ? 3 + Math.floor(rng() * 3) : [1, 1, 2, 2, 3, 4, 5][Math.floor(rng() * 7)];
+      const n = opts.forceWildCannon ? (rng() < 1 / 14 ? 6 : 3 + Math.floor(rng() * 3)) : [1, 1, 2, 2, 3, 4, 5][Math.floor(rng() * 7)];
       const cells = randomCells(g, n, rng, [S, W]);
       cells.forEach(p => { g[Math.floor(p / ROWS)][p % ROWS] = W; });
       res.wildCannon = cells;

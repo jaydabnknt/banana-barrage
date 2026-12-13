@@ -1,6 +1,6 @@
 // Generated from the math package. Do not edit by hand.
 window.BB_CONFIG = {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "modes": {
     "base": {
       "cost": 1,
@@ -8,28 +8,28 @@ window.BB_CONFIG = {
       "maxWin": 50000
     },
     "feature": {
-      "cost": 1.41,
+      "cost": 1.5,
       "rtp": 0.96,
       "maxWin": 50000
     },
     "cannon": {
-      "cost": 1.95,
+      "cost": 2,
       "rtp": 0.96,
       "maxWin": 50000
     },
     "jaynanas": {
-      "cost": 61,
+      "cost": 60,
       "rtp": 0.96,
       "maxWin": 50000
     },
     "barrage": {
-      "cost": 82,
+      "cost": 80,
       "rtp": 0.96,
       "maxWin": 50000
     }
   },
-  "featureBoost": 2.8,
-  "bangerBoost": 2.9
+  "featureBoost": 3.3,
+  "bangerBoost": 3
 };
 window.BB_MUSIC = {
   "base": {
