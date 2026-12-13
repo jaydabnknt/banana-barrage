@@ -24,7 +24,7 @@ button:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
 #viewport { position: fixed; inset: 0; display: grid; place-items: center; }
 #stage { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; display: grid; gap: 14px; }
 #stage.land { width: 1280px; height: 720px; padding: 22px 28px; grid-template-columns: 300px 1fr 300px; grid-template-areas: "left crate right"; align-items: center; }
-#stage.port { width: 460px; height: 990px; padding: 14px 18px 18px; grid-template-columns: 1fr; grid-template-rows: auto auto auto auto 1fr; grid-template-areas: "top" "meter" "crate" "status" "controls"; }
+#stage.port { width: 460px; height: 1050px; padding: 14px 18px 18px; grid-template-columns: 1fr; grid-template-rows: auto auto auto auto 1fr; grid-template-areas: "top" "meter" "crate" "status" "controls"; }
 
 .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 #left { grid-area: left; }
@@ -132,7 +132,7 @@ button:disabled { opacity: .45; cursor: default; }
 .feat[aria-pressed="true"] { background: #fff0b8; }
 .feat[aria-pressed="true"] .sw { background: var(--hot); }
 .feat[aria-pressed="true"] .sw::after { transform: translateX(22px); }
-.buy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.buy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .buy button { border: 3px solid var(--choc); background: var(--choc); color: var(--cream); border-radius: 14px; padding: 6px 4px 8px; cursor: pointer; box-shadow: 0 4px 0 #24150a; display: flex; flex-direction: column; align-items: center; gap: 1px; transition: transform .15s, background .15s; }
 .buy button:active { transform: translateY(3px); box-shadow: 0 1px 0 #24150a; }
 .buy b { display: block; font-family: var(--display); font-weight: 400; color: var(--peel); font-size: 15px; line-height: 1.1; }
@@ -295,6 +295,7 @@ canvas.grid { display: block; width: 100%; aspect-ratio: 5 / 4; border-radius: 1
 .spin { position: relative; transition: filter .15s; }
 .spin:not(:disabled):not(.busy):not(.stop) { animation: ready 2.4s ease-in-out infinite; }
 @keyframes ready { 50% { box-shadow: 0 7px 0 var(--choc), 0 0 0 8px rgba(255,210,31,.35); } }
+.spin.can::after { content: "CANNON"; position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); background: var(--sea); color: var(--cream); font-size: 10px; font-weight: 800; letter-spacing: .1em; padding: 1px 7px; border-radius: 6px; border: 2px solid var(--choc); }
 .spin.feat::after { content: "FEATURE"; position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); background: var(--hot); color: var(--cream); font-size: 10px; font-weight: 800; letter-spacing: .1em; padding: 1px 7px; border-radius: 6px; border: 2px solid var(--choc); }
 @media (hover: hover) {
   .rb:not(:disabled):hover, .btn:not(:disabled):hover { filter: brightness(1.08); transform: translateY(-1px); }
@@ -339,3 +340,6 @@ canvas.grid { display: block; width: 100%; aspect-ratio: 5 / 4; border-radius: 1
 
 .ripe .lab { justify-content: flex-start; text-transform: none; letter-spacing: 0; font-size: 15px; }
 .ripe .tiny { letter-spacing: .08em; }
+#canT[aria-pressed="true"] { background: #d8f1ff; }
+#canT[aria-pressed="true"] .sw { background: var(--sea); }
+.land .controlbox .feat { padding: 4px 12px; }

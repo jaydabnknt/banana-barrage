@@ -33,15 +33,15 @@ All modes: 96.00% RTP · 50,000× max win. The max win gets more likely the more
 |---|---|---|---|
 | `base` | 1× | Standard spin | 1 in 8.3M |
 | `feature` | 1.5× | Feature Spins: Jaynanas ~3.3× and Banana Banger ~3× as often | 1 in 4.9M |
-| `cannon` | 2× | Wild Cannon always fires (3–6 Wilds) | 1 in 4.1M |
+| `cannon` | 2× | Cannon Spins switch: the Wild Cannon fires on every spin (3–6 Wilds) | 1 in 4.1M |
 | `jaynanas` | 60× | Instant Jaynanas | 1 in 308k |
 | `barrage` | 80× | Instant Jaynanas starting at 32× | 1 in 157k |
 
 ## What changed in v1.5
 
-**Math: rounded costs.** Feature Spins 1.5× (was 1.41×), Cannon Spin 2× (was 1.95×), Jaynanas 60× (was 61×), Barrage Spins 80× (was 82×). Every mode still returns 96.00% with a 50,000× max win, and `validate.js` replays every book cleanly. The base game is unchanged (byte-identical book). To keep the costs fair without bending the weights too far:
+**Math: rounded costs.** Feature Spins 1.5× (was 1.41×), Cannon Spins 2× (was 1.95×), Jaynanas 60× (was 61×), Barrage Spins 80× (was 82×). Every mode still returns 96.00% with a 50,000× max win, and `validate.js` replays every book cleanly. The base game is unchanged (byte-identical book). To keep the costs fair without bending the weights too far:
 - Feature Spins: the Bonus Cannon fires on 0.55% of spins (was 0.42%), so Jaynanas start about 1 in 114 spins (was 1 in 136).
-- Cannon Spin: the Wild Cannon lands 3, 4 or 5 Wilds, and 6 Wilds 1 time in 14 (was 3–5).
+- Cannon Spins: the Wild Cannon lands 3, 4 or 5 Wilds, and 6 Wilds 1 time in 14 (was 3–5).
 - Jaynanas and Barrage Spins: the lookup tables are refitted to the new costs.
 
 Regenerate with `COSTS='{"feature":1.5,"cannon":2,"jaynanas":60,"barrage":80}' node gen.js build/math`.
@@ -49,6 +49,7 @@ Regenerate with `COSTS='{"feature":1.5,"cannon":2,"jaynanas":60,"barrage":80}' n
 **Text.** All player-facing text rewritten in plain, informative language: the multiplier meter ("Next tumble: 2×"), the scatter counter ("Scatters: 2 of 3", "3 scatters · 8 free spins"), win messages ("5 Slices on 4 ways: $0.02"), free-spin intros, and new win-tier names (Nice, Big, Huge, Mega, Epic, Legendary, Ultimate Win). The rules are reorganised with a worked example, a symbol-value table and a mode table that says what each mode does. Social-mode wording is kept throughout.
 
 **UI.**
+- Cannon Spins is now a switch like Feature Spins: once it's on, every spin is a Cannon Spin (2× bet) until you turn it off. Only one of the two switches can be on, both lock during autoplay, and neither is remembered between sessions, so the game always opens on normal spins.
 - Buy buttons say what you get ("One spin with 3–6 Wilds", "8–15 free spins", "Free spins from 32×").
 - Buy windows explain the feature and show the cost, and the Buy button is disabled with a message when the balance is too low.
 - With Feature Spins on, the spin button is tagged FEATURE and the bet panel shows the real cost per spin.
