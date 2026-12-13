@@ -4,5 +4,5 @@ logs/
 shots/
 node_modules/
 *.part.json
-books_*.jsonl.zst*
+books_*.jsonl.zst
 __pycache__/

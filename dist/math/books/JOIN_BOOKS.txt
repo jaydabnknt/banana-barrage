@@ -1,0 +1,17 @@
+Banana Barrage v1.4.0 books: each book is split into 26 MB pieces so it fits under GitHub's file size limits.
+Join the pieces back into the 5 files Engine needs (byte-for-byte, nothing is recompressed).
+
+macOS / Linux (Terminal, in the folder with the parts):
+  for m in base feature cannon jaynanas barrage; do cat books_$m.jsonl.zst.part* > books_$m.jsonl.zst; done
+  shasum -a 256 -c SHA256SUMS.txt        # every line should say OK
+
+Windows (Command Prompt, in the folder with the parts):
+  copy /b books_base.jsonl.zst.part0+books_base.jsonl.zst.part1+books_base.jsonl.zst.part2 books_base.jsonl.zst
+  copy /b books_feature.jsonl.zst.part0+books_feature.jsonl.zst.part1+books_feature.jsonl.zst.part2 books_feature.jsonl.zst
+  copy /b books_cannon.jsonl.zst.part0+books_cannon.jsonl.zst.part1+books_cannon.jsonl.zst.part2 books_cannon.jsonl.zst
+  copy /b books_jaynanas.jsonl.zst.part0+books_jaynanas.jsonl.zst.part1+books_jaynanas.jsonl.zst.part2+books_jaynanas.jsonl.zst.part3 books_jaynanas.jsonl.zst
+  copy /b books_barrage.jsonl.zst.part0+books_barrage.jsonl.zst.part1+books_barrage.jsonl.zst.part2+books_barrage.jsonl.zst.part3 books_barrage.jsonl.zst
+  certutil -hashfile books_base.jsonl.zst SHA256      (compare with SHA256SUMS.txt)
+
+Then upload index.json and the 5 lookUpTable CSVs (from BananaBarrage_math_tables_v1.4.0.zip)
+plus the 5 joined books to Engine → Math, replacing the old files.

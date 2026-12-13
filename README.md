@@ -10,7 +10,7 @@ Version 1.4.0. The art is all drawn in code (SVG and canvas) and the game makes 
 |---|---|
 | `dist/frontend/` | Upload-ready game for Engine → **Frontend** (`index.html` at the top level) |
 | `dist/math/` | `index.json` and the 5 lookup tables for Engine → **Math** |
-| Books (`books_<mode>.jsonl.zst`) | Too big for git (72–93 MB each), so they're attached to the **v1.4.0 release**. Upload them to Engine → **Math** with `dist/math/` |
+| `dist/math/books/` | The 5 books (`books_<mode>.jsonl.zst`, 72–93 MB each), split into 26 MB parts for GitHub. Join them with the one command in `JOIN_BOOKS.txt`, then upload them to Engine → **Math** with `dist/math/` |
 | `dist/stats.json` | RTP, hit rate, feature and max-win odds and win ranges for every mode |
 | `tile/` | Tile art for Engine's Tile Editor (PNG) and its source (`tile.html`, `shoot.py`) |
 | `engine.js` | Game rules: reels, ways evaluation, tumbles, cannons, bonuses |
@@ -103,4 +103,4 @@ python3 preview_build.py                    # single-file demo
 python3 tile/shoot.py                       # re-render the tile PNGs
 ```
 
-The generator is seeded, so `node gen.js` reproduces the released books byte for byte. Their SHA-256 sums are in `dist/math/SHA256SUMS.txt`.
+The generator is seeded, so `node gen.js` reproduces the books in `dist/math/books/` byte for byte. Their SHA-256 sums are in `dist/math/SHA256SUMS.txt`.
