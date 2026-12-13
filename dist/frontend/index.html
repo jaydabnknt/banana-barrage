@@ -9,27 +9,30 @@
 <body>
 <div id="scene" aria-hidden="true"></div>
 <canvas id="amb"></canvas>
-<div class="loading" id="loading"><span>Loading…</span></div>
+<div class="loading" id="loading"><div class="ld"><b>Banana Barrage</b><span>Loading…</span></div></div>
 <div id="viewport">
   <div id="stage" class="land">
-    <div class="col" id="left">
-      <div class="topbar">
-        <div class="logo"><span>Banana</span><small><span>Barrage</span></small></div>
-        <div class="pill balance"><span data-t="balance"></span><b class="balTxt"></b></div>
+    <header class="hdr">
+      <div class="logo"><span>Banana</span> <span class="b2">Barrage</span></div>
+      <div class="icons">
+        <button class="ib" id="musicBtn"></button>
+        <button class="ib" id="sfxBtn"></button>
+        <button class="ib" id="infoBtn" aria-label="Game rules" title="Game rules">i</button>
       </div>
-      <div class="meterbox">
+    </header>
+
+    <section class="left">
+      <div class="card meter">
         <div class="badge" id="badge">1×</div>
         <div class="ripe">
-          <div class="lab"><span id="ripeLab"></span></div>
+          <div class="lab"><span data-t="ripeness"></span><b id="ripeLab"></b></div>
           <div class="track"><div class="fill" id="fill"></div></div>
-          <div class="tiny" data-t="doubles"></div>
+          <div class="sub" data-t="doubles"></div>
         </div>
       </div>
-      <div class="statusbox">
-        <div class="fsbar" id="fsbar" hidden><span id="fsLeft"></span><b id="fsWin"></b></div>
-        <div class="winbox"><span class="msg" id="msg"></span><span class="win" id="win"></span></div>
-      </div>
-    </div>
+      <div class="fsbar" id="fsbar" hidden><span id="fsLeft"></span><b id="fsWin"></b></div>
+      <div class="card status"><span class="msg" id="msg"></span></div>
+    </section>
 
     <div class="crate" id="crate">
       <div class="boats" id="boats"><svg viewBox="0 0 100 70" aria-hidden="true"><path d="M50 4 L50 46" stroke="#4a2d14" stroke-width="5"/><path d="M53 8 L76 42 L53 42 Z" fill="#fff" stroke="#4a2d14" stroke-width="5" stroke-linejoin="round"/><path d="M10 46 C18 66 82 66 90 46 C70 54 30 54 10 46 Z" fill="#ffd21f" stroke="#4a2d14" stroke-width="5" stroke-linejoin="round"/></svg><span id="boatsTxt"></span></div>
@@ -55,31 +58,28 @@
       <div class="banner" id="banner" hidden><span id="bannerTxt"></span></div>
     </div>
 
-    <div class="col" id="right">
-      <div class="pill balance landbal"><span data-t="balance"></span><b class="balTxt"></b></div>
-      <div class="controlbox" id="controls">
-        <div class="ctrl">
-          <div class="bet">
-            <button class="rb" id="betDown" aria-label="Lower bet">−</button>
-            <div><b id="betTxt"></b><span class="tiny" id="betSub"></span></div>
-            <button class="rb" id="betUp" aria-label="Raise bet">+</button>
-          </div>
-          <button class="spin" id="spinBtn"></button>
-          <div class="right">
-            <button class="rb" id="auto" aria-pressed="false" aria-label="Autoplay" title="Autoplay">∞</button>
-            <button class="rb" id="turbo" aria-pressed="false" aria-label="Turbo" title="Turbo">»</button>
-          </div>
+    <aside class="right" id="features">
+      <h3 class="ftitle">Features</h3>
+      <button class="sw-row" id="feat" aria-pressed="false"><span class="txt"><b data-t="featName"></b><span class="d" id="featD"></span></span><span class="sw"></span></button>
+      <button class="sw-row can" id="canT" aria-pressed="false"><span class="txt"><b data-t="cannonName"></b><span class="d" id="canD"></span></span><span class="sw"></span></button>
+      <div class="buy" id="buys">
+        <button id="buyJay"><b data-t="jayName"></b><small id="dJay"></small><span id="pJay"></span></button>
+        <button id="buyBarrage"><b data-t="barrageName"></b><small id="dBarrage"></small><span id="pBarrage"></span></button>
+      </div>
+    </aside>
+
+    <footer class="bar">
+      <div class="stat balance"><span data-t="balance"></span><b class="balTxt"></b></div>
+      <div class="ctrl" id="controls">
+        <div class="bet">
+          <button class="rb" id="betDown" aria-label="Lower bet">−</button>
+          <div class="betv"><b id="betTxt"></b><span id="betSub"></span></div>
+          <button class="rb" id="betUp" aria-label="Raise bet">+</button>
         </div>
-        <button class="feat" id="feat" aria-pressed="false"><span><b data-t="featName"></b><span class="d" id="featD"></span></span><span class="sw"></span></button>
-        <button class="feat" id="canT" aria-pressed="false"><span><b data-t="cannonName"></b><span class="d" id="canD"></span></span><span class="sw"></span></button>
-        <div class="buy" id="buys">
-          <button id="buyJay"><b data-t="jayName"></b><small id="dJay"></small><span id="pJay"></span></button>
-          <button id="buyBarrage"><b data-t="barrageName"></b><small id="dBarrage"></small><span id="pBarrage"></span></button>
-        </div>
-        <div class="iconrow">
-          <button class="rb" id="musicBtn"></button>
-          <button class="rb" id="sfxBtn"></button>
-          <button class="rb" id="infoBtn" aria-label="Game rules" title="Game rules">i</button>
+        <button class="spin" id="spinBtn"></button>
+        <div class="right2">
+          <button class="rb" id="auto" aria-pressed="false" aria-label="Autoplay" title="Autoplay">∞</button>
+          <button class="rb" id="turbo" aria-pressed="false" aria-label="Turbo" title="Turbo">»</button>
         </div>
       </div>
       <div class="replaybar" id="replaybar" hidden>
@@ -88,7 +88,8 @@
         <span id="replayResult"></span>
         <button class="big" id="replayPlay"></button>
       </div>
-    </div>
+      <div class="stat winstat"><span>Win</span><b class="win" id="win"></b></div>
+    </footer>
 
     <div class="over" id="over" hidden><div class="box"><h2 id="overH"></h2><div class="amt" id="overA"></div><p id="overP"></p></div></div>
     <div class="modal" id="modal" hidden><div class="sheet"><header><h2 id="modalH"></h2><button class="x" id="modalX" aria-label="Close">×</button></header><div class="body" id="modalB"></div></div></div>

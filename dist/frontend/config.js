@@ -1,6 +1,6 @@
 // Generated from the math package. Do not edit by hand.
 window.BB_CONFIG = {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "modes": {
     "base": {
       "cost": 1,

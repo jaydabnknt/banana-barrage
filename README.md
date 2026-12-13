@@ -37,6 +37,21 @@ All modes: 96.00% RTP · 50,000× max win. The max win gets more likely the more
 | `jaynanas` | 60× | Instant Jaynanas | 1 in 308k |
 | `barrage` | 80× | Instant Jaynanas starting at 32× | 1 in 157k |
 
+## What changed in v1.6
+
+Visual and UI remake. The math, the game rules and the RGS calls are unchanged from v1.5.
+
+- New dark jungle theme with high-contrast text: white and light mint text on dark green panels, and gold for money, prices and wins. Secondary text is at least 6.5:1 contrast against its panel.
+- New layout:
+  - A header with the logo and the sound and rules buttons.
+  - The multiplier and messages on the left; the reels in the centre.
+  - A **Features** panel on the right with the Feature Spins and Cannon Spins switches and the two bonus buys.
+  - One bottom bar with balance, bet, spin, autoplay, turbo and win.
+  - On phones, everything is stacked in one column and fits without scrolling (checked at 375×667 to 460×900).
+- Background, reel panel, pop-ups, big-win screens and bonus intros were all redrawn in the new palette. The multiplier ring changes colour as it climbs.
+- Replays hide the Features panel as well as the controls.
+- Small popouts use a compact layout: secondary text is hidden and the key numbers are bigger.
+
 ## What changed in v1.5
 
 **Math: rounded costs.** Feature Spins 1.5× (was 1.41×), Cannon Spins 2× (was 1.95×), Jaynanas 60× (was 61×), Barrage Spins 80× (was 82×). Every mode still returns 96.00% with a 50,000× max win, and `validate.js` replays every book cleanly. The base game is unchanged (byte-identical book). To keep the costs fair without bending the weights too far:

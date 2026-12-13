@@ -172,7 +172,7 @@
   }
 
   /* ---------------- multiplier ---------------- */
-  const RIPE_COLS = ['#8cc63f', '#b5d33c', '#e2dc3a', '#ffd21f', '#ffc21a', '#f2a10a', '#d98e00', '#b8742a', '#8a5a2b'];
+  const RIPE_COLS = ['#8be66a', '#b5e04a', '#dfe23a', '#ffd21f', '#ffb81a', '#ff9a1a', '#ff7a2a', '#ff5a3c', '#ff3d6e'];
   function setMult(m, pop) {
     const lv = Math.log2(m), top = Math.log2(E.CFG.multCap);
     $('badge').textContent = m + '×';
@@ -777,7 +777,7 @@
   const START_BOARD = [['H1', 'L1', 'H2', 'L2'], ['L3', 'H1', 'W', 'H3'], ['H4', 'L4', 'H1', 'S'], ['H2', 'L5', 'H4', 'L1'], ['S', 'H3', 'L2', 'H1']];
 
   async function startReplay() {
-    $('controls').hidden = true; $('replaybar').hidden = false;
+    $('controls').hidden = true; $('features').hidden = true; $('replaybar').hidden = false;
     $('replayPlay').textContent = t('replayPlay'); $('replayPlay').disabled = true;
     currency = URLP.currency || currency;
     const amount = URLP.amount || API_MULT;
