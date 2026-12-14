@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const VERSION = '1.4.0';
+const VERSION = '1.6.0';
 const ORDER = ['base', 'feature', 'cannon', 'jaynanas', 'barrage'];
 const M = 'build/math', F = 'build/frontend';
 

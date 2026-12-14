@@ -61,12 +61,12 @@
     function drawBackground() {
       // reel window: deep warm panel with lanes and soft inner shadow for depth
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#5a3517'); g.addColorStop(.5, '#6e4220'); g.addColorStop(1, '#4a2b12');
+      g.addColorStop(0, '#0e2d20'); g.addColorStop(.5, '#143a2a'); g.addColorStop(1, '#0b2419');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       for (let r = 0; r < REELS; r++) {
         const x = cx(r) - cw / 2 - gap / 2;
         const lg = ctx.createLinearGradient(x, 0, x + cw + gap, 0);
-        lg.addColorStop(0, 'rgba(255,220,140,0.05)'); lg.addColorStop(.5, 'rgba(255,230,160,0.13)'); lg.addColorStop(1, 'rgba(255,220,140,0.05)');
+        lg.addColorStop(0, 'rgba(200,255,220,0.02)'); lg.addColorStop(.5, 'rgba(200,255,220,0.07)'); lg.addColorStop(1, 'rgba(200,255,220,0.02)');
         ctx.fillStyle = lg; ctx.fillRect(x, 0, cw + gap, H);
         if (glowReels.has(r)) {
           const a = .35 + .25 * Math.sin(clock / 90);
@@ -77,9 +77,9 @@
       }
     }
     function drawInnerShadow() {
-      let g = ctx.createLinearGradient(0, 0, 0, H * .14); g.addColorStop(0, 'rgba(20,8,0,.55)'); g.addColorStop(1, 'rgba(20,8,0,0)');
+      let g = ctx.createLinearGradient(0, 0, 0, H * .14); g.addColorStop(0, 'rgba(2,12,8,.6)'); g.addColorStop(1, 'rgba(2,12,8,0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .14);
-      g = ctx.createLinearGradient(0, H, 0, H * .86); g.addColorStop(0, 'rgba(20,8,0,.55)'); g.addColorStop(1, 'rgba(20,8,0,0)');
+      g = ctx.createLinearGradient(0, H, 0, H * .86); g.addColorStop(0, 'rgba(2,12,8,.6)'); g.addColorStop(1, 'rgba(2,12,8,0)');
       ctx.fillStyle = g; ctx.fillRect(0, H * .86, W, H * .14);
     }
 
@@ -176,7 +176,7 @@
         const a = k < .15 ? k / .15 : k > .75 ? (1 - k) / .25 : 1, s = k < .15 ? ease.outBack(k / .15) : 1;
         ctx.save(); ctx.translate(l.x, l.y - k * ch * .35); ctx.scale(s, s); ctx.globalAlpha = a;
         ctx.font = `${Math.round(ch * .32)}px "Lilita One", "Arial Black", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = ch * .07; ctx.strokeStyle = '#3a2313'; ctx.lineJoin = 'round'; ctx.strokeText(l.text, 0, 0);
+        ctx.lineWidth = ch * .07; ctx.strokeStyle = '#07150f'; ctx.lineJoin = 'round'; ctx.strokeText(l.text, 0, 0);
         const g = ctx.createLinearGradient(0, -ch * .15, 0, ch * .15); g.addColorStop(0, '#fff6b0'); g.addColorStop(1, '#ffb800');
         ctx.fillStyle = g; ctx.fillText(l.text, 0, 0); ctx.restore(); return true;
       });

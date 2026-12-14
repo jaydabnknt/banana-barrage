@@ -73,19 +73,19 @@
     },
     {
       "mode": "feature",
-      "cost": 1.41,
+      "cost": 1.5,
       "books": 270300,
       "nonZeroWeight": 270300,
       "rtp": 0.96,
-      "hitRate": 0.4346,
-      "oneInHit": 2.3,
-      "stdDevPerCost": 37.103,
+      "hitRate": 0.4412,
+      "oneInHit": 2.27,
+      "stdDevPerCost": 35.154,
       "maxWinX": 50000,
-      "maxWinOneIn": 5003532,
-      "featureOneIn": 136,
-      "bangerOneIn": 23149,
-      "rawRtpBeforeFit": 0.9607,
-      "fitFactor": 0.9988,
+      "maxWinOneIn": 4935530,
+      "featureOneIn": 114,
+      "bangerOneIn": 22863,
+      "rawRtpBeforeFit": 0.9476,
+      "fitFactor": 1.0234,
       "winRanges": [
         {
           "range": "0x",
@@ -101,65 +101,65 @@
         },
         {
           "range": "5-20x",
-          "oneIn": 51
+          "oneIn": 50
         },
         {
           "range": "20-100x",
-          "oneIn": 83
+          "oneIn": 78
         },
         {
           "range": "100-500x",
-          "oneIn": 568
+          "oneIn": 498
         },
         {
           "range": "500-1000x",
-          "oneIn": 29410
+          "oneIn": 29016
         },
         {
           "range": "1000-2500x",
-          "oneIn": 66883
+          "oneIn": 66035
         },
         {
           "range": "2500-5000x",
-          "oneIn": 39967
+          "oneIn": 39462
         },
         {
           "range": "5000-10000x",
-          "oneIn": 421360
+          "oneIn": 417416
         },
         {
           "range": "10000-25000x",
-          "oneIn": 999165
+          "oneIn": 993026
         },
         {
           "range": "25000-49999.99x",
-          "oneIn": 998211
+          "oneIn": 983418
         },
         {
           "range": "50000x",
-          "oneIn": 5003532
+          "oneIn": 4935530
         }
       ]
     },
     {
       "mode": "cannon",
-      "cost": 1.95,
+      "cost": 2,
       "books": 215300,
       "nonZeroWeight": 215300,
       "rtp": 0.96,
-      "hitRate": 0.9388,
-      "oneInHit": 1.07,
-      "stdDevPerCost": 26.933,
+      "hitRate": 0.9285,
+      "oneInHit": 1.08,
+      "stdDevPerCost": 26.407,
       "maxWinX": 50000,
-      "maxWinOneIn": 4001423,
-      "featureOneIn": 197,
-      "bangerOneIn": 61433,
-      "rawRtpBeforeFit": 0.9603,
-      "fitFactor": 0.9942,
+      "maxWinOneIn": 4059659,
+      "featureOneIn": 191,
+      "bangerOneIn": 62328,
+      "rawRtpBeforeFit": 0.9743,
+      "fitFactor": 0.7944,
       "winRanges": [
         {
           "range": "0x",
-          "oneIn": 16
+          "oneIn": 14
         },
         {
           "range": "0.01-1x",
@@ -167,7 +167,7 @@
         },
         {
           "range": "1-5x",
-          "oneIn": 11
+          "oneIn": 10
         },
         {
           "range": "5-20x",
@@ -179,61 +179,61 @@
         },
         {
           "range": "100-500x",
-          "oneIn": 677
+          "oneIn": 594
         },
         {
           "range": "500-1000x",
-          "oneIn": 28400
+          "oneIn": 34008
         },
         {
           "range": "1000-2500x",
-          "oneIn": 184646
+          "oneIn": 193271
         },
         {
           "range": "2500-5000x",
-          "oneIn": 115282
+          "oneIn": 115277
         },
         {
           "range": "5000-10000x",
-          "oneIn": 812916
+          "oneIn": 841511
         },
         {
           "range": "10000-25000x",
-          "oneIn": 861315
+          "oneIn": 851847
         },
         {
           "range": "25000-49999.99x",
-          "oneIn": 909414
+          "oneIn": 894761
         },
         {
           "range": "50000x",
-          "oneIn": 4001423
+          "oneIn": 4059659
         }
       ]
     },
     {
       "mode": "jaynanas",
-      "cost": 61,
+      "cost": 60,
       "books": 105300,
       "nonZeroWeight": 105300,
       "rtp": 0.96,
       "hitRate": 0.9972,
       "oneInHit": 1,
-      "stdDevPerCost": 2.483,
+      "stdDevPerCost": 2.493,
       "maxWinX": 50000,
-      "maxWinOneIn": 299307,
+      "maxWinOneIn": 307592,
       "featureOneIn": 1,
       "bangerOneIn": null,
-      "rawRtpBeforeFit": 0.9587,
-      "fitFactor": 1.0036,
+      "rawRtpBeforeFit": 0.9746,
+      "fitFactor": 0.9622,
       "winRanges": [
         {
           "range": "0x",
-          "oneIn": 361
+          "oneIn": 356
         },
         {
           "range": "0.01-1x",
-          "oneIn": 15
+          "oneIn": 14
         },
         {
           "range": "1-5x",
@@ -249,65 +249,65 @@
         },
         {
           "range": "100-500x",
-          "oneIn": 5
+          "oneIn": 6
         },
         {
           "range": "500-1000x",
-          "oneIn": 1919
+          "oneIn": 1972
         },
         {
           "range": "1000-2500x",
-          "oneIn": 67139
+          "oneIn": 68998
         },
         {
           "range": "2500-5000x",
-          "oneIn": 194103
+          "oneIn": 199476
         },
         {
           "range": "5000-10000x",
-          "oneIn": 119663
+          "oneIn": 122975
         },
         {
           "range": "10000-25000x",
-          "oneIn": 90596
+          "oneIn": 93104
         },
         {
           "range": "25000-49999.99x",
-          "oneIn": 176582
+          "oneIn": 181470
         },
         {
           "range": "50000x",
-          "oneIn": 299307
+          "oneIn": 307592
         }
       ]
     },
     {
       "mode": "barrage",
-      "cost": 82,
+      "cost": 80,
       "books": 105300,
       "nonZeroWeight": 105300,
       "rtp": 0.96,
       "hitRate": 0.9985,
       "oneInHit": 1,
-      "stdDevPerCost": 2.444,
+      "stdDevPerCost": 2.448,
       "maxWinX": 50000,
-      "maxWinOneIn": 149278,
+      "maxWinOneIn": 156709,
       "featureOneIn": 1,
       "bangerOneIn": null,
-      "rawRtpBeforeFit": 0.9577,
-      "fitFactor": 1.0075,
+      "rawRtpBeforeFit": 0.9816,
+      "fitFactor": 0.9339,
       "winRanges": [
         {
           "range": "0x",
-          "oneIn": 673
+          "oneIn": 655
         },
         {
           "range": "0.01-1x",
-          "oneIn": 98
+          "oneIn": 95
         },
         {
           "range": "1-5x",
-          "oneIn": 37
+          "oneIn": 36
         },
         {
           "range": "5-20x",
@@ -323,31 +323,31 @@
         },
         {
           "range": "500-1000x",
-          "oneIn": 966
+          "oneIn": 1014
         },
         {
           "range": "1000-2500x",
-          "oneIn": 29015
+          "oneIn": 30460
         },
         {
           "range": "2500-5000x",
-          "oneIn": 174594
+          "oneIn": 183286
         },
         {
           "range": "5000-10000x",
-          "oneIn": 72115
+          "oneIn": 75705
         },
         {
           "range": "10000-25000x",
-          "oneIn": 62433
+          "oneIn": 65541
         },
         {
           "range": "25000-49999.99x",
-          "oneIn": 96997
+          "oneIn": 101825
         },
         {
           "range": "50000x",
-          "oneIn": 149278
+          "oneIn": 156709
         }
       ]
     }

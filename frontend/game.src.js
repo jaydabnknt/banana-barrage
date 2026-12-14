@@ -15,41 +15,57 @@
     replay: Q.get('replay') === 'true', game: Q.get('game') || '', version: Q.get('version') || '', mode: Q.get('mode') || '', event: Q.get('event') || '', amount: Number(Q.get('amount')) || 0,
   };
   const RGS = URLP.rgs ? (/^https?:\/\//.test(URLP.rgs) ? URLP.rgs : 'https://' + URLP.rgs).replace(/\/+$/, '') : '';
-  const PREVIEW = !RGS;
+  // Offline preview only when asked for (?preview=true, or the single-file preview build). A missing
+  // rgs_url is an error, never a silent fallback to demo credits.
+  const PREVIEW = !RGS && (Q.get('preview') === 'true' || window.BB_PREVIEW === true);
   let SOCIAL = URLP.social;
   const API_MULT = 1e6;
 
   /* ---------------- text (English; social mode swaps restricted words) ---------------- */
   const TXT = {
-    balance: ['Balance', 'Balance'], betLabel: ['Bet', 'Play amount'], ripeness: ['Ripeness', 'Ripeness'], doubles: ['Every tumble doubles it', 'Every tumble doubles it'],
-    featName: ['Feature Spins', 'Feature Spins'], cannonName: ['Cannon Spin', 'Cannon Spin'], jayName: ['Jaynanas', 'Jaynanas'], barrageName: ['Barrage Spins', 'Barrage Spins'],
-    featOff: ['{c}× bet per spin · Jaynanas about {x}× as often', '{c}× play amount per spin · Jaynanas about {x}× as often'],
-    featOn: ['ON · {a} per spin · Jaynanas about {x}× as often', 'ON · {a} per spin · Jaynanas about {x}× as often'],
-    tapSpin: ['Press SPIN or the spacebar to play.', 'Press SPIN or the spacebar to play.'],
-    noWin: ['No win. Spin again!', 'No win. Spin again!'], noWinFs: ['No win this spin.', 'No win this spin.'],
-    roundWon: ['Round won {a}', 'Round won {a}'],
-    replayTitle: ['Replay', 'Replay'], replayPlay: ['Play replay', 'Play replay'], replayAgain: ['Play again', 'Play again'],
-    replayCost: ['{m} {c}× · Bet {a} · Real cost {r}', '{m} {c}× · Play amount {a} · Real amount {r}'],
+    balance: ['Balance', 'Balance'], betLabel: ['Bet', 'Play amount'], spinCost: ['Spin costs {a}', 'Spin uses {a}'],
+    ripeness: ['Multiplier', 'Multiplier'], doubles: ['Doubles every tumble', 'Doubles every tumble'],
+    nextMult: ['Next tumble: {m}×', 'Next tumble: {m}×'], maxMult: ['Maximum reached', 'Maximum reached'],
+    featName: ['Feature Spins', 'Feature Spins'], cannonName: ['Cannon Spins', 'Cannon Spins'], jayName: ['Jaynanas', 'Jaynanas'], barrageName: ['Barrage Spins', 'Barrage Spins'],
+    canOff: ['Off · {c}× bet per spin for {w} Wilds on every spin', 'Off · {c}× play amount per spin for {w} Wilds on every spin'],
+    canOn: ['On · {a} per spin · {w} Wilds on every spin', 'On · {a} per spin · {w} Wilds on every spin'],
+    jayDesc: ['{s} free spins', '{s} free spins'], barrageDesc: ['Free spins from {m}×', 'Free spins from {m}×'],
+    featOff: ['Off · {c}× bet per spin for free spins about {x}× as often', 'Off · {c}× play amount per spin for free spins about {x}× as often'],
+    featOn: ['On · {a} per spin · free spins about {x}× as often', 'On · {a} per spin · free spins about {x}× as often'],
+    tapSpin: ['Press Spin or the spacebar to play.', 'Press Spin or the spacebar to play.'],
+    noWin: ['No win this spin.', 'No win this spin.'], noWinFs: ['No win on this free spin.', 'No win on this free spin.'],
+    roundWon: ['You won {a} ({x}× your bet)', 'You won {a} ({x}× your play amount)'],
+    replayTitle: ['Replay', 'Replay'], replayPlay: ['Play replay', 'Play replay'], replayAgain: ['Watch again', 'Watch again'],
+    replayCost: ['{m} · {c}× · Bet {a} · Real cost {r}', '{m} · {c}× · Play amount {a} · Real amount {r}'],
     replayResult: ['Result: {x}× · won {a}', 'Result: {x}× · won {a}'],
-    confirmBuyH: ['Confirm', 'Confirm'],
-    confirmBuy: ['Buy {n} for {a}?', 'Play {n} for {a}?'], confirmYes: ['Buy', 'Play'], cancel: ['Cancel', 'Cancel'],
-    autoH: ['Autoplay', 'Autoplay'], autoBody: ['Choose how many spins to play automatically. Autoplay stops when a bonus starts or when you press the spin button.', 'Choose how many spins to play automatically. Autoplay stops when a bonus starts or when you press the spin button.'], autoStart: ['Start autoplay', 'Start autoplay'],
-    autoLeft: ['Autoplay: {n} left', 'Autoplay: {n} left'],
+    confirmBuyH: ['Buy {n}', 'Play {n}'],
+    confirmCost: ['Cost: {a} ({c}× your {b} bet)', 'Amount: {a} ({c}× your {b} play amount)'],
+    confirmYes: ['Buy for {a}', 'Play for {a}'], cancel: ['Cancel', 'Cancel'],
+    autoH: ['Autoplay', 'Autoplay'], autoBody: ['Choose how many spins to play automatically at {a} each. Autoplay stops when a bonus starts, when your balance runs low, or when you press Spin.', 'Choose how many spins to play automatically at {a} each. Autoplay stops when a bonus starts, when your balance runs low, or when you press Spin.'],
+    autoStart: ['Start autoplay', 'Start autoplay'], autoLeft: ['Autoplay: {n} spins left', 'Autoplay: {n} spins left'],
     insufficient: ['Your balance is too low for this. Lower the bet or add funds.', 'Your balance is too low for this. Lower the play amount or get coins.'],
-    errH: ['Something went wrong', 'Something went wrong'], errSession: ['Your session has expired. Reload the game to continue.', 'Your session has expired. Reload the game to continue.'],
+    errH: ['Something went wrong', 'Something went wrong'], errConnect: ['Could not connect to the game server. Check your connection and reload the game.', 'Could not connect to the game server. Check your connection and reload the game.'], errSession: ['Your session has expired. Reload the game to continue.', 'Your session has expired. Reload the game to continue.'],
     errGeneric: ['The game server could not complete the request ({c}). Reload the game to finish any unfinished round.', 'The game server could not complete the request ({c}). Reload the game to finish any unfinished round.'],
     resume: ['Finishing your last round…', 'Finishing your last round…'],
     preview: ['Offline preview · demo credits · not connected to the RGS', 'Offline preview · demo coins · not connected to the server'],
-    rulesH: ['Game info', 'Game info'], scatters: ['{n} scatters', '{n} scatters'], scatter1: ['1 scatter', '1 scatter'], oneMore: ['2 scatters · 1 more!', '2 scatters · 1 more!'],
-    jayAward: ['{n} scatters · Jaynanas {s}', '{n} scatters · Jaynanas {s}'], plusSpins: ['{n} scatters · +{s} spins', '{n} scatters · +{s} spins'],
-    spinsLeft: ['{f} · spins left: {n}', '{f} · spins left: {n}'], dropped: ['A scatter dropped in!', 'A scatter dropped in!'],
+    rulesH: ['Game rules', 'Game rules'],
+    scBase: ['Scatters: {n} of 3', 'Scatters: {n} of 3'], scAward: ['{n} scatters · {s} free spins', '{n} scatters · {s} free spins'], scBanger: ['{n} scatters · Banana Banger', '{n} scatters · Banana Banger'],
+    scFree: ['Scatters: {n}', 'Scatters: {n}'], scPlus: ['{n} scatters · +{s} free spins', '{n} scatters · +{s} free spins'],
+    spinsLeft: ['{f} · {n} spins left', '{f} · {n} spins left'], dropped: ['A Scatter landed in the tumble', 'A Scatter landed in the tumble'],
+    wildCannon: ['Wild Cannon: {n} Wild{s} added', 'Wild Cannon: {n} Wild{s} added'], bonusCannon: ['Bonus Cannon: Scatters added', 'Bonus Cannon: Scatters added'],
+    winLine: ['{k} {sym} on {w} way{ws}: {a}', '{k} {sym} on {w} way{ws}: {a}'], moreWins: [' (+{n} more)', ' (+{n} more)'],
+    fsIntro: ['{n} free spins · the multiplier carries over between spins', '{n} free spins · the multiplier carries over between spins'],
+    fsIntroStart: ['{n} free spins · multiplier starts at {m}× and carries over', '{n} free spins · multiplier starts at {m}× and carries over'],
+    bangerIntro: ['{n} free spins from {m}× · pays at least {min}×', '{n} free spins from {m}× · wins at least {min}×'],
+    plusSpins: ['+{n} FREE SPINS', '+{n} FREE SPINS'], guarantee: ['MINIMUM WIN<br>RAISED TO {min}×', 'MINIMUM WIN<br>RAISED TO {min}×'],
+    spinWin: ['Spin win', 'Spin win'], fsWin: ['Free spin win', 'Free spin win'], totalWin: ['TOTAL WIN', 'TOTAL WIN'],
   };
   const t = (k, v = {}) => (TXT[k] ? TXT[k][SOCIAL ? 1 : 0] : k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
   const applyTexts = () => document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   applyTexts();
 
   /* ---------------- money ---------------- */
-  const CUR = { USD: ['$', 2], CAD: ['CA$', 2], JPY: ['¥', 0], EUR: ['€', 2], RUB: ['₽', 2], CNY: ['CN¥', 2], PHP: ['₱', 2], INR: ['₹', 2], IDR: ['Rp', 0], KRW: ['₩', 0], BRL: ['R$', 2], MXN: ['MX$', 2], DKK: ['KR', 2, 1], PLN: ['zł', 2, 1], VND: ['₫', 0, 1], TRY: ['₺', 2], CLP: ['CLP', 0, 1], ARS: ['ARS', 2, 1], PEN: ['S/', 2, 1], XGC: ['GC', 2, 1], XSC: ['SC', 2, 1], XEC: ['SC', 2, 1] };
+  const CUR = { USD: ['$', 2], CAD: ['CA$', 2], JPY: ['¥', 0], EUR: ['€', 2], RUB: ['₽', 2], CNY: ['CN¥', 2], PHP: ['₱', 2], INR: ['₹', 2], IDR: ['Rp', 0], KRW: ['₩', 0], BRL: ['R$', 2], MXN: ['MX$', 2], DKK: ['KR', 2, 1], PLN: ['zł', 2, 1], VND: ['₫', 0, 1], TRY: ['₺', 2], CLP: ['CLP', 0, 1], ARS: ['ARS', 2, 1], PEN: ['S/', 2, 1], XGC: ['GC', 2, 1], XSC: ['SC', 2, 1], XEC: ['SC', 2, 1], BTC: ['BTC', 6, 1] };
   let currency = URLP.currency || 'USD';
   // Amounts are shown exactly: the currency's usual decimals, plus extra digits only when a value
   // (e.g. a sub-cent win) can't be shown exactly with them. exact=false is for count-up animations.
@@ -63,6 +79,7 @@
   /* ---------------- symbol art ---------------- */
   /*ART*/
   const NAMES = ['Crown Banana', 'Bunch', 'Banana Split', 'Peely', 'Choco Pop', 'Milkshake', 'Banana Bread', 'Green Grump', 'Slices', 'Wild Peel', 'Scatter'];
+  const PLURAL = ['Crown Bananas', 'Bunches', 'Banana Splits', 'Peelys', 'Choco Pops', 'Milkshakes', 'Banana Breads', 'Green Grumps', 'Slices', 'Wild Peels', 'Scatters'];
   const SYMI = { H1: 0, H2: 1, H3: 2, H4: 3, L1: 4, L2: 5, L3: 6, L4: 7, L5: 8, W: 9, S: 10 };
   let uid = 0;
   const plateSVG = s => LABEL[s] ? `<rect x="6" y="${s === 9 ? 74 : 82}" width="88" height="22" rx="9" fill="${LABEL[s].plate[0]}" stroke="#3b1f0b" stroke-width="2.5"/><text x="50" y="${s === 9 ? 91 : 99}" text-anchor="middle" font-family="Lilita One, Arial Black, sans-serif" font-size="${s === 9 ? 18 : 15}" fill="${LABEL[s].fill[0]}" stroke="#3b1f0b" stroke-width="2" paint-order="stroke" letter-spacing="1">${LABEL[s].text}</text>` : '';
@@ -75,8 +92,8 @@
   function layout() {
     const vw = innerWidth, vh = innerHeight;
     const land = vw / vh >= 1.0;
-    stage.classList.toggle('land', land); stage.classList.toggle('port', !land);
-    const W = land ? 1280 : 460, H = land ? 720 : 900;
+    stage.classList.toggle('land', land); stage.classList.toggle('port', !land); stage.classList.toggle('mini', land && vh < 400);
+    const W = land ? 1280 : 460, H = land ? 720 : 1050;
     const s = Math.min(vw / W, vh / H);
     stage.style.transform = `translate(-50%, -50%) scale(${s})`;
     sizeCanvas(fx); sizeCanvas(amb);
@@ -155,14 +172,13 @@
   }
 
   /* ---------------- multiplier ---------------- */
-  const RIPE_COLS = ['#8cc63f', '#b5d33c', '#e2dc3a', '#ffd21f', '#ffc21a', '#f2a10a', '#d98e00', '#b8742a', '#8a5a2b'];
-  const RIPE_WORDS = ['Green', 'Ripening', 'Ripe', 'Ripe', 'Very ripe', 'Spotty', 'Spotty', 'Brown', 'Banana bread'];
+  const RIPE_COLS = ['#8be66a', '#b5e04a', '#dfe23a', '#ffd21f', '#ffb81a', '#ff9a1a', '#ff7a2a', '#ff5a3c', '#ff3d6e'];
   function setMult(m, pop) {
     const lv = Math.log2(m), top = Math.log2(E.CFG.multCap);
     $('badge').textContent = m + '×';
     $('badge').style.setProperty('--mcol', RIPE_COLS[Math.min(RIPE_COLS.length - 1, Math.round(lv))]);
     $('fill').style.width = (lv / top * 100) + '%';
-    $('ripeLab').textContent = RIPE_WORDS[Math.min(RIPE_WORDS.length - 1, Math.round(lv))] + (m >= E.CFG.multCap ? ' · MAX' : '');
+    $('ripeLab').textContent = m >= E.CFG.multCap ? t('maxMult') : t('nextMult', { m: m * 2 });
     if (pop) { const b = $('badge'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); SND.sfx('mult', lv); }
   }
 
@@ -172,7 +188,7 @@
     const list = []; for (let p = 0; p < REELS * ROWS; p++) if (R.symAt(p) === 10) list.push(p);
     const n = list.length, paid = gameType === 'basegame', el = $('boats');
     const award = paid ? E.fsCount(n) : (n >= 3 ? (gameType === 'banger' ? E.CFG.secretRetrigger : E.CFG.fsRetrigger) : 0);
-    $('boatsTxt').textContent = paid && bangerHit ? `${n} scatters · Banana Banger` : award ? (paid ? t('jayAward', { n, s: award }) : t('plusSpins', { n, s: award })) : n === 2 ? t('oneMore') : n === 1 ? t('scatter1') : t('scatters', { n });
+    $('boatsTxt').textContent = paid && bangerHit ? t('scBanger', { n }) : award ? (paid ? t('scAward', { n, s: award }) : t('scPlus', { n, s: award })) : paid ? t('scBase', { n }) : t('scFree', { n });
     el.classList.toggle('hot', !!award); el.classList.toggle('near', n === 2);
     if (fresh && n > lastBoats) { list.forEach(p => { if (fresh.has(p)) burstRect(R.cellRect(p), 12); }); }
     lastBoats = n;
@@ -382,7 +398,7 @@
     });
   }
   // Big wins count up through escalating tiers, with a banana fountain; a tap jumps to the end.
-  const TIERS = [[10, 'NICE WIN'], [20, 'BIG WIN'], [50, 'MEGA<br>BUNCH'], [150, 'BANANAS!'], [500, 'TOP<br>BANANA!'], [2500, 'BANANA<br>BONANZA!'], [10000, 'LEGENDARY<br>BUNCH!']];
+  const TIERS = [[10, 'NICE WIN'], [20, 'BIG WIN'], [50, 'HUGE WIN'], [150, 'MEGA WIN'], [500, 'EPIC WIN'], [2500, 'LEGENDARY<br>WIN'], [10000, 'ULTIMATE<br>WIN']];
   function fountain(n) {
     const sz = Math.max(.5, Math.min(innerWidth, innerHeight) / 700);
     // two fountains from the bottom corners arc over the sides, keeping the amount readable
@@ -418,25 +434,28 @@
       requestAnimationFrame(step);
     });
   }
-  function modal(title, html, onClose) {
-    $('modalH').textContent = title; $('modalB').innerHTML = html; $('modal').hidden = false;
-    const close = () => { $('modal').hidden = true; $('modalX').onclick = null; onClose && onClose(); };
-    $('modalX').onclick = close; return close;
+  let closeModal = null;
+  function modal(title, html, onClose, wide) {
+    $('modalH').textContent = title; $('modalB').innerHTML = html; $('modal').hidden = false; $('modal').classList.toggle('wide', !!wide);
+    const sh = $('modal').querySelector('.sheet'); sh.classList.remove('in'); void sh.offsetWidth; sh.classList.add('in');
+    const close = () => { $('modal').hidden = true; $('modalX').onclick = null; closeModal = null; onClose && onClose(); };
+    $('modalX').onclick = close; closeModal = close; return close;
   }
-  function confirmBox(text, yes, onYes) {
-    const close = modal(t('confirmBuyH'), `<div class="confirm"><p>${text}</p><div class="row"><button class="btn" id="cfYes">${yes}</button><button class="btn ghost" id="cfNo">${t('cancel')}</button></div></div>`);
+  function confirmBox(title, html, yes, onYes) {
+    const close = modal(title, `<div class="confirm">${html}<div class="row"><button class="btn" id="cfYes">${yes}</button><button class="btn ghost" id="cfNo">${t('cancel')}</button></div></div>`);
     $('cfYes').onclick = () => { close(); onYes(); }; $('cfNo').onclick = close; $('cfYes').focus();
   }
   function showError(e) {
     auto = 0; updateAuto();
     const code = (e && (e.code || e.error)) || 'ERR_GEN';
-    const msg = code === 'ERR_IPB' ? t('insufficient') : (code === 'ERR_IS' || code === 'ERR_ATE') ? t('errSession') : t('errGeneric', { c: code });
+    const msg = code === 'ERR_IPB' ? t('insufficient') : (code === 'ERR_IS' || code === 'ERR_ATE') ? t('errSession') : (code === 'ERR_NETWORK' || code === 'ERR_NO_RGS') ? t('errConnect') : t('errGeneric', { c: code });
     modal(t('errH'), `<p>${msg}</p>`);
   }
 
   /* ---------------- RGS client (or offline preview) ---------------- */
   async function http(path, body) {
     let res, data = {};
+    if (!RGS) throw { code: 'ERR_NO_RGS' };
     try { res = await fetch(RGS + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { method: 'GET' }); }
     catch (e) { throw { code: 'ERR_NETWORK' }; }
     try { data = await res.json(); } catch (e) {}
@@ -468,30 +487,38 @@
   };
 
   /* ---------------- game state ---------------- */
-  let balance = 0, betLevels = [], betIdx = 0, jur = {}, busy = false, auto = 0, featOn = false, minRoundMs = 0;
+  let balance = 0, betLevels = [], betIdx = 0, jur = {}, busy = false, auto = 0, spinMode = 'base', minRoundMs = 0;
   const betApi = () => betLevels[betIdx] || 0;
   const costOf = mode => CFG.modes[mode].cost;
   const MODE_TITLE = { base: 'Base spin', feature: TXT.featName[0], cannon: TXT.cannonName[0], jaynanas: TXT.jayName[0], barrage: TXT.barrageName[0] };
-  function saveBet() { try { localStorage.setItem('bb-bet', JSON.stringify({ amount: betApi(), feat: featOn })); } catch (e) {} }
-  function showBalance() { document.querySelectorAll('.balTxt').forEach(el => { el.textContent = money(balance); }); }
+  let shownBal = null;
+  function showBalance() {
+    const up = shownBal != null && balance > shownBal; shownBal = balance;
+    document.querySelectorAll('.balTxt').forEach(el => { el.textContent = money(balance); if (up) { el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); } });
+  }
   function ui() {
     showBalance();
     $('betTxt').textContent = money(betApi());
-    $('pCannon').textContent = money(betApi() * costOf('cannon')); $('pJay').textContent = money(betApi() * costOf('jaynanas')); $('pBarrage').textContent = money(betApi() * costOf('barrage'));
-    $('feat').setAttribute('aria-pressed', featOn); $('turbo').setAttribute('aria-pressed', turbo);
+    $('pJay').textContent = money(betApi() * costOf('jaynanas')); $('pBarrage').textContent = money(betApi() * costOf('barrage'));
+    $('dJay').textContent = t('jayDesc', { s: Object.values(E.CFG.fsAward).join('–').replace(/–\d+–/, '–') }); $('dBarrage').textContent = t('barrageDesc', { m: E.CFG.superStartMult });
+    $('betSub').textContent = spinMode !== 'base' ? t('spinCost', { a: money(Math.round(betApi() * costOf(spinMode))) }) : t('betLabel');
+    $('feat').setAttribute('aria-pressed', spinMode === 'feature'); $('canT').setAttribute('aria-pressed', spinMode === 'cannon'); $('turbo').setAttribute('aria-pressed', turbo);
     const x = CFG.featureBoost;
-    $('featD').textContent = featOn ? t('featOn', { a: money(betApi() * costOf('feature')), x }) : t('featOff', { c: costOf('feature'), x });
+    $('featD').textContent = spinMode === 'feature' ? t('featOn', { a: money(Math.round(betApi() * costOf('feature'))), x }) : t('featOff', { c: costOf('feature'), x });
+    $('canD').textContent = spinMode === 'cannon' ? t('canOn', { a: money(Math.round(betApi() * costOf('cannon'))), w: '3–6' }) : t('canOff', { c: costOf('cannon'), w: '3–6' });
+    $('spinBtn').classList.toggle('feat', spinMode === 'feature'); $('spinBtn').classList.toggle('can', spinMode === 'cannon');
     soundButtons();
   }
   function lock(b) {
     busy = b;
-    ['betUp', 'betDown', 'buyCannon', 'buyJay', 'buyBarrage', 'feat', 'auto', 'infoBtn'].forEach(id => { $(id).disabled = b; });
+    ['betUp', 'betDown', 'buyJay', 'buyBarrage', 'feat', 'canT', 'auto', 'infoBtn'].forEach(id => { $(id).disabled = b; });
     $('spinBtn').disabled = b && !auto;
+    $('feat').disabled = $('canT').disabled = b || !!auto; // the spin mode can't change during autoplay
     $('spinBtn').classList.toggle('stop', !!auto); $('spinBtn').classList.toggle('busy', b);
     if (!b) {
       $('betDown').disabled = betIdx <= 0; $('betUp').disabled = betIdx >= betLevels.length - 1;
       const noBuy = !!jur.disabledBuyFeature;
-      $('buys').hidden = noBuy; $('feat').hidden = noBuy;
+      $('buys').hidden = noBuy; $('feat').hidden = noBuy; $('canT').hidden = noBuy;
       $('auto').hidden = !!jur.disabledAutoplay; $('turbo').hidden = !!jur.disabledTurbo;
     }
   }
@@ -549,7 +576,7 @@
         }
         case 'wildCannon': case 'bonusCannon': {
           const wild = ev.type === 'wildCannon';
-          $('msg').textContent = wild ? `Wild Cannon fires ${ev.positions.length} Wild Peel${ev.positions.length > 1 ? 's' : ''}!` : 'Bonus Cannon launches Scatters!';
+          $('msg').textContent = wild ? t('wildCannon', { n: ev.positions.length, s: ev.positions.length > 1 ? 's' : '' }) : t('bonusCannon');
           $('crate').classList.remove('shake'); void $('crate').offsetWidth; $('crate').classList.add('shake'); SND.sfx('cannon');
           await cannonIn(wild);
           for (const pos of ev.positions) { const p = posIdx(pos); cannonFire(); shot(R.cellRect(p)); await wait(170); SND.sfx('boom'); R.hitCell(p, wild ? 9 : 10); burstRect(R.cellRect(p), 10); await wait(120); }
@@ -561,7 +588,7 @@
         case 'tumbleWin': {
           hitNow = ev.positions.map(posIdx); R.setHits(hitNow, '+' + money(toApi(ev.wins.reduce((a, w) => a + w.win, 0))));
           const best = ev.wins.slice().sort((a, b) => b.win - a.win)[0];
-          $('msg').textContent = `${NAMES[SYMI[best.symbol]]} ×${best.kind} · ${best.ways} way${best.ways > 1 ? 's' : ''}` + (ev.wins.length > 1 ? ` +${ev.wins.length - 1} more` : '') + (ev.mult > 1 ? ` · ${ev.mult}×` : '');
+          $('msg').textContent = t('winLine', { k: best.kind, sym: PLURAL[SYMI[best.symbol]], w: best.ways, ws: best.ways > 1 ? 's' : '', a: money(toApi(best.win)) }) + (ev.wins.length > 1 ? t('moreWins', { n: ev.wins.length - 1 }) : '');
           SND.sfx('win', Math.log2(ev.mult)); setWin(ev.totalWin, 500);
           await wait(700); break;
         }
@@ -575,7 +602,7 @@
         case 'spinEnd': {
           if (!ev.spinWin && gameType === 'basegame') $('msg').textContent = t('noWin'); else if (!ev.spinWin) $('msg').textContent = t('noWinFs');
           await setWin(ev.totalWin);
-          if (ev.spinWin >= 1000) { R.clearHits(); await bigWin(toApi(ev.spinWin), ev.spinWin / 100, { sub: gameType === 'basegame' ? 'Spin win' : 'Free spin win', gold: gameType === 'banger' }); }
+          if (ev.spinWin >= 1000) { R.clearHits(); await bigWin(toApi(ev.spinWin), ev.spinWin / 100, { sub: gameType === 'basegame' ? t('spinWin') : t('fsWin'), gold: gameType === 'banger' }); }
           if (lastBoats >= 3) await wait(800);
           break;
         }
@@ -583,17 +610,18 @@
           featureName = ev.feature; auto = 0; updateAuto(); pace = 0.75;
           const secret = ev.feature === 'banger';
           SND.setMood(secret ? 'banger' : 'bonus'); SND.sfx('fanfare'); rain(secret ? 4 : 2, secret ? 2500 : 1200);
-          await overlay(FEATURE_LABEL[ev.feature].toUpperCase().replace(' ', '<br>'), null, `${ev.totalSpins} free spins${ev.startMult > 1 ? ' · starts at ' + ev.startMult + '×' : ''}${secret ? ' · pays at least 1,000×' : ''}`, secret, secret ? 3200 : 2400, 'wipe');
+          const intro = secret ? t('bangerIntro', { n: ev.totalSpins, m: ev.startMult, min: E.CFG.secretMin.toLocaleString('en-US') }) : ev.startMult > 1 ? t('fsIntroStart', { n: ev.totalSpins, m: ev.startMult }) : t('fsIntro', { n: ev.totalSpins });
+          await overlay(FEATURE_LABEL[ev.feature].toUpperCase().replace(' ', '<br>'), null, intro, secret, secret ? 3200 : 2600, 'wipe');
           $('fsbar').hidden = false; $('fsbar').classList.toggle('secret', secret);
           $('fsLeft').textContent = t('spinsLeft', { f: FEATURE_LABEL[ev.feature], n: ev.totalSpins }); $('fsWin').textContent = money(0); spinCounter(ev.totalSpins);
           break;
         }
         case 'freeSpinStart': { $('fsLeft').textContent = t('spinsLeft', { f: FEATURE_LABEL[featureName], n: ev.spinsLeft }); spinCounter(ev.spinsLeft); break; }
-        case 'freeSpinRetrigger': { rain(2, 600); SND.sfx('scatter', 5); spinCounter(ev.spinsLeft, true); await banner(`+${ev.added} SPINS`, 1100); $('fsLeft').textContent = t('spinsLeft', { f: FEATURE_LABEL[featureName], n: ev.spinsLeft }); break; }
-        case 'bangerGuarantee': { await banner('BANGER GUARANTEE<br>TOPPED UP TO 1,000×', 1800); await setWin(ev.totalWin, 900); break; }
+        case 'freeSpinRetrigger': { rain(2, 600); SND.sfx('scatter', 5); spinCounter(ev.spinsLeft, true); await banner(t('plusSpins', { n: ev.added }), 1300); $('fsLeft').textContent = t('spinsLeft', { f: FEATURE_LABEL[featureName], n: ev.spinsLeft }); break; }
+        case 'bangerGuarantee': { await banner(t('guarantee', { min: E.CFG.secretMin.toLocaleString('en-US') }), 1800); await setWin(ev.totalWin, 900); break; }
         case 'freeSpinEnd': {
           $('fsWin').textContent = money(toApi(ev.featureWin)); spinCounter(null);
-          if (!capped) { rain(3, 1500); await bigWin(toApi(ev.featureWin), ev.featureWin / 100, { title: `${FEATURE_LABEL[ev.feature].toUpperCase().replace(' ', '<br>')}<br><small>TOTAL WIN</small>`, gold: ev.feature === 'banger' }); }
+          if (!capped) { rain(3, 1500); await bigWin(toApi(ev.featureWin), ev.featureWin / 100, { title: `${FEATURE_LABEL[ev.feature].toUpperCase().replace(' ', '<br>')}<br><small>${t('totalWin')}</small>`, gold: ev.feature === 'banger' }); }
           $('fsbar').hidden = true; $('fsbar').classList.remove('secret'); SND.setMood('base'); setMult(1, false); pace = 1;
           break;
         }
@@ -601,7 +629,7 @@
         case 'finalWin': {
           const pay = toApi(ev.amount), x = ev.amount / 100;
           $('win').textContent = pay ? money(pay) : ''; shownWin = pay;
-          if (pay) $('msg').textContent = t('roundWon', { a: money(pay) }) + ` (${xFmt(x)}×)`;
+          if (pay) { $('msg').textContent = t('roundWon', { a: money(pay), x: xFmt(x) }); const w = $('win'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); }
           break;
         }
       }
@@ -632,7 +660,7 @@
   async function autoLoop() {
     while (auto > 0) {
       $('msg').textContent = t('autoLeft', { n: auto });
-      const ok = await round(featOn ? 'feature' : 'base'); if (!ok) break;
+      const ok = await round(spinMode); if (!ok) break;
       if (auto > 0) auto--;
       if (auto > 0) await wait(300);
     }
@@ -640,73 +668,108 @@
   }
   function openAuto() {
     let n = 10;
-    const close = modal(t('autoH'), `<div class="confirm"><p>${t('autoBody')}</p><div class="row" id="autoN">${[10, 25, 50, 100].map(v => `<button class="btn ghost${v === n ? ' sel' : ''}" data-n="${v}">${v}</button>`).join('')}</div><div class="row"><button class="btn" id="autoGo">${t('autoStart')}</button><button class="btn ghost" id="autoNo">${t('cancel')}</button></div></div>`);
+    const close = modal(t('autoH'), `<div class="confirm"><p>${t('autoBody', { a: money(Math.round(betApi() * costOf(spinMode))) })}</p><div class="row" id="autoN">${[10, 25, 50, 100].map(v => `<button class="btn ghost${v === n ? ' sel' : ''}" data-n="${v}">${v}</button>`).join('')}</div><div class="row"><button class="btn" id="autoGo">${t('autoStart')}</button><button class="btn ghost" id="autoNo">${t('cancel')}</button></div></div>`);
     $('autoN').querySelectorAll('button').forEach(b => b.onclick = () => { n = +b.dataset.n; $('autoN').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
     $('autoGo').onclick = () => { close(); auto = n; updateAuto(); autoLoop(); };
     $('autoNo').onclick = close;
   }
+  const BUY_INFO = {
+    jaynanas: () => `Starts Jaynanas straight away: the reels land 3, 4 or 5 Scatters for ${Object.values(E.CFG.fsAward).join(', ').replace(/, (\d+)$/, ' or $1')} free spins. The multiplier carries over from spin to spin and never resets.`,
+    barrage: () => `Starts Jaynanas straight away with the multiplier already at ${E.CFG.superStartMult}×. It still doubles after every tumble, up to ${E.CFG.multCap}×.`,
+  };
   function buy(mode) {
-    const name = MODE_TITLE[mode], a = money(Math.round(betApi() * costOf(mode)));
-    confirmBox(t('confirmBuy', { n: name, a }) + `<br><small>${costOf(mode)}× ${t('betLabel').toLowerCase()} of ${money(betApi())}</small>`, t('confirmYes'), () => round(mode));
+    const cost = Math.round(betApi() * costOf(mode)), a = money(cost);
+    const body = `<p>${BUY_INFO[mode]()}</p><p class="cost">${t('confirmCost', { a, c: costOf(mode), b: money(betApi()) })}</p>${balance < cost ? `<p class="warn">${t('insufficient')}</p>` : ''}`;
+    confirmBox(t('confirmBuyH', { n: MODE_TITLE[mode] }), body, t('confirmYes', { a }), () => round(mode));
+    if (balance < cost) $('cfYes').disabled = true;
   }
 
   /* ---------------- rules / info ---------------- */
   function rulesHtml() {
     const C = E.CFG, so = SOCIAL;
-    const pay = so ? 'win' : 'pay', pays = so ? 'wins' : 'pays', bet = so ? 'play amount' : 'bet', buyW = so ? 'play' : 'buy';
-    const pt = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(s => { const p = C.pays[s].map(v => +(v * C.scale).toFixed(5)); return `<div>${svg(s, 'r' + s)}<small><b>${NAMES[s]}</b><br>3: ${p[0]}× · 4: ${p[1]}× · 5: ${p[2]}×</small></div>`; }).join('');
-    const modes = Object.entries(CFG.modes).map(([k, m]) => `<tr><td>${MODE_TITLE[k]}</td><td>${m.cost}× ${bet}</td><td>${(m.rtp * 100).toFixed(2)}%</td><td>${m.maxWin.toLocaleString('en-US')}×</td></tr>`).join('');
+    const pays = so ? 'wins' : 'pays', bet = so ? 'play amount' : 'bet', buyW = so ? 'Play' : 'Buy', paid = so ? 'won' : 'paid';
+    const v = (s, k) => +(C.pays[s][k] * C.scale).toFixed(5);
+    const rows = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(s => `<tr><td><span class="sym">${svg(s)}<b>${NAMES[s]}</b></span></td><td>${v(s, 0)}×</td><td>${v(s, 1)}×</td><td>${v(s, 2)}×</td></tr>`).join('');
+    const ex = { ways: 2, mult: 4 }, exVal = v(0, 0), exWin = +(exVal * ex.ways * ex.mult).toFixed(5);
+    const award = Object.entries(C.fsAward).map(([n, f]) => `${n} Scatters: ${f} free spins`).join(' · ');
+    const MODE_DESC = {
+      base: 'A normal spin.',
+      feature: `Every spin ${so ? 'uses' : 'costs'} ${costOf('feature')}× ${bet}. Scatters land more often and the Bonus Cannon fires about ${+(C.bonusCannonBoost / C.bonusCannon).toFixed(1)}× as often, so Jaynanas start about ${CFG.featureBoost}× as often and the Banana Banger about ${CFG.bangerBoost}× as often. Turned on and off with the Feature Spins switch.`,
+      cannon: `Every spin ${so ? 'uses' : 'costs'} ${costOf('cannon')}× ${bet}, and the Wild Cannon fires on every spin, landing 3 to 6 Wild Peels. Turned on and off with the Cannon Spins switch.`,
+      jaynanas: `Starts Jaynanas straight away with 3, 4 or 5 Scatters.`,
+      barrage: `Starts Jaynanas straight away with the multiplier at ${C.superStartMult}×.`,
+    };
+    const modes = Object.entries(CFG.modes).map(([k, m]) => `<tr><td><b>${MODE_TITLE[k]}</b><br><small>${MODE_DESC[k]}</small></td><td>${m.cost}×</td><td>${(m.rtp * 100).toFixed(2)}%</td><td>${m.maxWin.toLocaleString('en-US')}×</td></tr>`).join('');
     return `
-      <h3>How to play</h3>
-      <p>Banana Barrage is a 5-reel, 4-row ways game with 1,024 ways. Matching symbols on adjacent reels from the leftmost reel, in any row, ${pay}. A win ${pays} the symbol value × the number of ways × your ${bet} × the current ripeness multiplier. Only the highest win per symbol is counted, and wins on different symbols are added together.</p>
-      <h3>${so ? 'Win table' : 'Paytable'} (× ${bet}, per way)</h3>
-      <div class="ptgrid">${pt}
-        <div>${svg(9, 'r9')}<small><b>Wild Peel</b><br>Substitutes for every symbol except the Scatter.</small></div>
-        <div>${svg(10, 'r10')}<small><b>Scatter</b><br>3 or more anywhere trigger Jaynanas.</small></div></div>
+      <p class="lead">Banana Barrage is a 5-reel, 4-row game with 1,024 ways to win. Winning symbols tumble away, one of them turns into a Wild, and the win multiplier doubles with every tumble.</p>
+      <h3>How wins work</h3>
+      <p>A win is the same symbol on adjacent reels, starting from the leftmost reel, in any row. Each different path through those symbols counts as one way. A win ${pays} the symbol's value × the number of ways × your ${bet} × the current multiplier. Each symbol ${pays} only its highest win, and wins on different symbols are added together.</p>
+      <p class="ex">Example: 3 Crown Bananas on ${ex.ways} ways with the multiplier at ${ex.mult}× ${pays} ${exVal} × ${ex.ways} × ${ex.mult} = ${exWin}× your ${bet}.</p>
+      <h3>Symbol values</h3>
+      <p class="tiny2">Values are × your ${bet}, for one way at a 1× multiplier.</p>
+      <table class="pt"><tr><th>Symbol</th><th>3 in a row</th><th>4 in a row</th><th>5 in a row</th></tr>${rows}</table>
+      <div class="ptspecial">
+        <div>${svg(9)}<p><b>Wild Peel</b>: stands in for every symbol except the Scatter.</p></div>
+        <div>${svg(10)}<p><b>Scatter</b>: 3 or more anywhere on the reels start Jaynanas free spins.</p></div>
+      </div>
       <h3>Tumbles and Wilds</h3>
-      <p>After every win the winning symbols pop and new symbols fall in from above. One of the popped positions turns into a Wild Peel before the reels refill. Tumbles continue until there are no more wins.</p>
-      <h3>Ripeness multiplier</h3>
-      <p>The multiplier starts at 1× and doubles after every tumble (1×, 2×, 4× … up to a maximum of ${C.multCap}×). In the base game it resets at the start of each spin. If a spin triggers a bonus, the multiplier reached on that spin carries into the bonus, where it never resets.</p>
+      <p>After a win, the winning symbols are removed and new symbols drop in from above. One of the removed positions becomes a Wild Peel before the refill. Tumbles keep going until a drop has no wins.</p>
+      <h3>Multiplier</h3>
+      <p>The multiplier starts at 1× and doubles after every tumble: 1×, 2×, 4×, 8× and so on, up to ${C.multCap}×. In the base game it goes back to 1× at the start of each spin. If a spin starts a bonus, the multiplier reached on that spin carries into the bonus, and during free spins it never resets.</p>
       <h3>Cannons</h3>
-      <p>Wild Cannon: may fire on any spin and lands 1 to 5 Wild Peels. Bonus Cannon: may fire on base-game spins and launches Scatters until there are 3, 4 or 5 on the reels.</p>
+      <p><b>Wild Cannon:</b> can fire on any spin and adds 1 to 5 Wild Peels to the reels before they ${so ? 'are counted' : 'pay'}.</p>
+      <p><b>Bonus Cannon:</b> can fire on base game spins and adds Scatters until there are 3, 4 or 5 on the reels, starting Jaynanas.</p>
       <h3>Jaynanas (free spins)</h3>
-      <p>3, 4 or 5 Scatters award 8, 10 or 15 free spins. Scatters count whenever they land, including Scatters that drop in during tumbles, so the award can grow during a spin. During Jaynanas, 3 or more Scatters add 5 more free spins. The multiplier carries over from spin to spin.</p>
+      <p>${award}. Scatters count whenever they land, including during tumbles, so the number of free spins can go up during the triggering spin. During Jaynanas, 3 or more Scatters on one spin add ${C.fsRetrigger} more free spins. The multiplier carries over from spin to spin.</p>
       <h3>Banana Banger</h3>
-      <p>Land 4 or more Scatters on the first drop of a base-game, Feature Spins or Cannon Spin spin, without help from tumbles or the Bonus Cannon, to trigger the Banana Banger instead of Jaynanas: ${C.secretSpins} free spins with the multiplier starting at ${C.secretStartMult}× (or higher, if the triggering spin's multiplier was already higher), on reels loaded with premium symbols and extra Wilds. 3 or more Scatters add ${C.secretRetrigger} spins. The Banana Banger always ${pays} at least ${C.secretMin.toLocaleString('en-US')}× ${bet}. It cannot be triggered from the Jaynanas or Barrage Spins ${so ? 'features' : 'buys'}.</p>
+      <p>If 4 or more Scatters land on the first drop of a spin, without help from tumbles or the Bonus Cannon, the Banana Banger starts instead of Jaynanas: ${C.secretSpins} free spins with the multiplier starting at ${C.secretStartMult}× (or higher, if the spin had already reached more), on reels with more top symbols and more Wilds. 3 or more Scatters add ${C.secretRetrigger} more free spins. The Banana Banger always ${pays} at least ${C.secretMin.toLocaleString('en-US')}× your ${bet}. It can start from a normal spin, Feature Spins or Cannon Spins, but not from Jaynanas or Barrage Spins.</p>
       <h3>Game modes</h3>
-      <table><tr><th>Mode</th><th>${so ? 'Amount' : 'Cost'}</th><th>RTP</th><th>Max win</th></tr>${modes}</table>
-      <p><b>Feature Spins</b> (${costOf('feature')}× ${bet} per spin): Scatters land more often and the Bonus Cannon fires 3× as often, so Jaynanas trigger about ${CFG.featureBoost}× as often and the Banana Banger about ${CFG.bangerBoost}× as often.</p>
-      <p><b>Cannon Spin</b> (${costOf('cannon')}× ${bet}): a single spin where the Wild Cannon always fires, landing 3 to 5 Wild Peels.</p>
-      <p><b>Jaynanas</b> (${costOf('jaynanas')}× ${bet}): instantly triggers Jaynanas with 3, 4 or 5 Scatters.</p>
-      <p><b>Barrage Spins</b> (${costOf('barrage')}× ${bet}): instantly triggers Jaynanas with the multiplier starting at ${C.superStartMult}× (or higher, if the triggering spin's multiplier was already higher).</p>
-      <p>Maximum win is ${C.maxWin.toLocaleString('en-US')}× ${bet} in every mode. When it is reached the round ends immediately and the maximum is ${so ? 'won' : 'paid'}. Win amounts are shown rounded to the smallest display unit; the result from the server is final.</p>
-      <h3>Buttons</h3>
-      <p>Banana button or spacebar: spin (during autoplay it stops autoplay). − / +: change the ${bet}. ∞: autoplay, after choosing the number of spins. »: turbo, faster animations. Feature Spins switch: turns Feature Spins on or off. Cannon Spin, Jaynanas, Barrage Spins: ${buyW} that mode after a confirmation. Note icon: music on or off. Speaker icon: all sound on or off (music and effects). i: this screen. ×: closes this screen or any other window. Win screens: tap them, or press the spacebar, to skip ahead. In a replay, Play replay starts the round and Play again watches it again.</p>
+      <table class="modes"><tr><th>Mode</th><th>${so ? 'Amount' : 'Cost'}</th><th>RTP</th><th>Max win</th></tr>${modes}</table>
+      <p>${so ? 'Amounts' : 'Costs'} are multiples of your ${bet}. The maximum win is ${C.maxWin.toLocaleString('en-US')}× your ${bet} in every mode. When it is reached, the round ends straight away and the maximum is ${paid}. Amounts on screen are rounded to the smallest unit shown; the result from the game server is final.</p>
+      <h3>Controls</h3>
+      <ul class="ctl">
+        <li><b>Spin</b> (the big banana button) or <b>spacebar</b>: play one spin. During autoplay it stops autoplay.</li>
+        <li><b>− / +</b>: lower or raise your ${bet}.</li>
+        <li><b>∞</b>: autoplay. Opens a window where you choose how many spins to play.</li>
+        <li><b>»</b>: turbo. Faster animations; it doesn't change results.</li>
+        <li><b>Feature Spins switch</b>: turns Feature Spins on or off. While it's on, each spin ${so ? 'uses' : 'costs'} ${costOf('feature')}× your ${bet}.</li>
+        <li><b>Cannon Spins switch</b>: turns Cannon Spins on or off. While it's on, each spin ${so ? 'uses' : 'costs'} ${costOf('cannon')}× your ${bet}. Only one of the two switches can be on at a time.</li>
+        <li><b>Jaynanas, Barrage Spins</b>: ${buyW.toLowerCase()} that bonus. A window shows what you get and the ${so ? 'amount' : 'cost'} before anything is played.</li>
+        <li><b>Note icon</b>: music on or off.</li>
+        <li><b>Speaker icon</b>: all sound on or off (music and effects).</li>
+        <li><b>i</b>: these rules.</li>
+        <li><b>×</b> or <b>Esc</b>: close a window.</li>
+        <li><b>Win screens</b>: tap, or press the spacebar or Esc, to skip ahead.</li>
+        <li>In a replay, <b>Play replay</b> starts the round and <b>Watch again</b> plays it again.</li>
+      </ul>
       <div class="disclaimer">Malfunction voids all wins and plays. A consistent internet connection is required. In the event of a disconnection, reload the game to finish any uncompleted rounds. The expected return is calculated over many plays. The game display is not representative of any physical device and is for illustrative purposes only. Winnings are settled according to the amount received from the Remote Game Server and not from events within the web browser. TM and © 2026 Engine.</div>
       <p class="tiny">Banana Barrage v${CFG.version}</p>`;
   }
 
   /* ---------------- controls ---------------- */
-  $('spinBtn').onclick = () => { if (auto) { auto = 0; updateAuto(); return; } round(featOn ? 'feature' : 'base'); };
+  $('spinBtn').onclick = () => { if (auto) { auto = 0; updateAuto(); return; } round(spinMode); };
   $('auto').onclick = () => { if (auto) { auto = 0; updateAuto(); } else openAuto(); };
   $('turbo').onclick = () => { turbo = !turbo; ui(); };
-  $('feat').onclick = () => { featOn = !featOn; saveBet(); ui(); };
-  $('buyCannon').onclick = () => buy('cannon');
+  // Feature Spins and Cannon Spins are switches: the chosen mode is used for every spin until it is turned off. Only one can be on.
+  const setMode = m => { spinMode = spinMode === m ? 'base' : m; SND.sfx('click'); ui(); };
+  $('feat').onclick = () => setMode('feature');
+  $('canT').onclick = () => setMode('cannon');
   $('buyJay').onclick = () => buy('jaynanas');
   $('buyBarrage').onclick = () => buy('barrage');
-  $('betUp').onclick = () => { betIdx = Math.min(betLevels.length - 1, betIdx + 1); saveBet(); ui(); lock(false); };
-  $('betDown').onclick = () => { betIdx = Math.max(0, betIdx - 1); saveBet(); ui(); lock(false); };
+  $('betUp').onclick = () => { betIdx = Math.min(betLevels.length - 1, betIdx + 1); ui(); lock(false); };
+  $('betDown').onclick = () => { betIdx = Math.max(0, betIdx - 1); ui(); lock(false); };
   $('musicBtn').onclick = () => { SND.init(); SND.toggleMusic(); soundButtons(); };
   $('sfxBtn').onclick = () => { SND.init(); SND.toggleSfx(); soundButtons(); };
-  $('infoBtn').onclick = () => modal(t('rulesH'), rulesHtml());
+  $('infoBtn').onclick = () => modal(t('rulesH'), rulesHtml(), null, true);
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (closeModal) { e.preventDefault(); closeModal(); } else if (!$('over').hidden) $('over').click(); return; }
     if (e.code !== 'Space' || jur.disabledSpacebar || URLP.replay) return;
     if (!$('modal').hidden || e.repeat) return;
     if (['BUTTON', 'INPUT'].includes(document.activeElement && document.activeElement.tagName) && document.activeElement !== $('spinBtn')) document.activeElement.blur();
     e.preventDefault();
     if (!$('over').hidden) { $('over').click(); return; }
     if (auto) { auto = 0; updateAuto(); return; }
-    if (!busy) round(featOn ? 'feature' : 'base');
+    if (!busy) round(spinMode);
   });
 
   /* ---------------- start ---------------- */
@@ -714,7 +777,7 @@
   const START_BOARD = [['H1', 'L1', 'H2', 'L2'], ['L3', 'H1', 'W', 'H3'], ['H4', 'L4', 'H1', 'S'], ['H2', 'L5', 'H4', 'L1'], ['S', 'H3', 'L2', 'H1']];
 
   async function startReplay() {
-    $('controls').hidden = true; $('replaybar').hidden = false;
+    $('controls').hidden = true; $('features').hidden = true; $('replaybar').hidden = false;
     $('replayPlay').textContent = t('replayPlay'); $('replayPlay').disabled = true;
     currency = URLP.currency || currency;
     const amount = URLP.amount || API_MULT;
@@ -746,8 +809,6 @@
     const cfg = auth.config || {};
     jur = cfg.jurisdiction || {}; if (jur.socialCasino) { SOCIAL = true; applyTexts(); } const mrd = +jur.minimumRoundDuration || 0; minRoundMs = mrd > 0 && mrd <= 60 ? mrd * 1000 : mrd;
     betLevels = (cfg.betLevels && cfg.betLevels.length ? cfg.betLevels : [cfg.minBet || 100000]).slice().sort((a, b) => a - b);
-    let saved = {}; try { saved = JSON.parse(localStorage.getItem('bb-bet') || '{}'); } catch (e) {}
-    featOn = !!saved.feat && !jur.disabledBuyFeature;
     betIdx = pickBet(cfg.defaultBetLevel || betLevels[0]);
     $('msg').textContent = PREVIEW ? t('preview') : t('tapSpin');
     ui(); lock(false);

@@ -8,25 +8,25 @@
     },
     {
       "name": "feature",
-      "cost": 1.41,
+      "cost": 1.5,
       "events": "books_feature.jsonl.zst",
       "weights": "lookUpTable_feature_0.csv"
     },
     {
       "name": "cannon",
-      "cost": 1.95,
+      "cost": 2,
       "events": "books_cannon.jsonl.zst",
       "weights": "lookUpTable_cannon_0.csv"
     },
     {
       "name": "jaynanas",
-      "cost": 61,
+      "cost": 60,
       "events": "books_jaynanas.jsonl.zst",
       "weights": "lookUpTable_jaynanas_0.csv"
     },
     {
       "name": "barrage",
-      "cost": 82,
+      "cost": 80,
       "events": "books_barrage.jsonl.zst",
       "weights": "lookUpTable_barrage_0.csv"
     }

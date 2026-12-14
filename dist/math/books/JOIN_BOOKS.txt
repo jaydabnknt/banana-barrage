@@ -1,4 +1,4 @@
-Banana Barrage v1.4.0 books: each book is split into 26 MB pieces so it fits under GitHub's file size limits.
+Banana Barrage v1.5.0 books: each book is split into 26 MB pieces so it fits under GitHub's file size limits.
 Join the pieces back into the 5 files Engine needs (byte-for-byte, nothing is recompressed).
 
 macOS / Linux (Terminal, in the folder with the parts):
@@ -13,5 +13,5 @@ Windows (Command Prompt, in the folder with the parts):
   copy /b books_barrage.jsonl.zst.part0+books_barrage.jsonl.zst.part1+books_barrage.jsonl.zst.part2+books_barrage.jsonl.zst.part3 books_barrage.jsonl.zst
   certutil -hashfile books_base.jsonl.zst SHA256      (compare with SHA256SUMS.txt)
 
-Then upload index.json and the 5 lookUpTable CSVs (from BananaBarrage_math_tables_v1.4.0.zip)
+Then upload index.json and the 5 lookUpTable CSVs (from dist/math in the repo)
 plus the 5 joined books to Engine → Math, replacing the old files.
