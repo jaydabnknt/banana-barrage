@@ -42,9 +42,9 @@ const BUY_MODES = [
 ];
 // Symbol mixes for the rare strata (same rules, richer reels; probability is set by the lookup table).
 const RICH_FS = [6, 7, 8, 9, 1, 1, 1, 1, 1, 1.6, 0.45];        // 400-5,000x
-const MEGA_FS = [8, 8, 8, 8, 0.5, 0.5, 0.5, 0.5, 0.5, 1.4, 0.9]; // 5,000-49,999x free spins
-const MEGA_BANGER = [8, 8, 8, 8, 0.2, 0.2, 0.2, 0.2, 0.2, 2, 0.9]; // 5,000-49,999x Banana Banger
-const CAP_FS = [10, 6, 4, 3, 0.3, 0.3, 0.3, 0.3, 0.3, 2, 0.9];  // 50,000x
+const MEGA_FS = [8, 8, 8, 8, 0.5, 0.5, 0.5, 0.5, 0.5, 1.4, 0.9]; // 5,000-9,999x free spins
+const MEGA_BANGER = [8, 8, 8, 8, 0.2, 0.2, 0.2, 0.2, 0.2, 2, 0.9]; // 5,000-9,999x Banana Banger
+const CAP_FS = [10, 6, 4, 3, 0.3, 0.3, 0.3, 0.3, 0.3, 2, 0.9];  // max win (10,000x)
 const CAP_BANGER = [10, 6, 4, 3, 0.2, 0.2, 0.2, 0.2, 0.2, 2.5, 0.9];
 const GAP_MASS = 1 / 30000, BIG_MASS = 1 / 50000, BIG_MIN = 1000, MEGA_MIN = 5000;
 const MEGA_N = 2000, CAP_N = 300;
@@ -126,7 +126,7 @@ function stats(name, mode) {
   const W = mode.wint.reduce((a, b) => a + b, 0); let rtp = 0, hit = 0, m2 = 0, maxX = 0, pMax = 0, nz = 0, fsP = 0, ban = 0;
   for (let i = 0; i < mode.n; i++) { const p = mode.wint[i] / W, xb = mode.x[i] / 100; rtp += p * xb; m2 += p * xb * xb; if (xb > 0) hit += p; if (mode.x[i] > maxX) maxX = mode.x[i]; if (mode.wint[i] > 0) nz++; if (mode.feat[i] === 1) fsP += p; if (mode.feat[i] === 2) ban += p; }
   for (let i = 0; i < mode.n; i++) if (mode.x[i] === maxX) pMax += mode.wint[i] / W;
-  const ranges = [[0, 0], [0.01, 1], [1, 5], [5, 20], [20, 100], [100, 500], [500, 1000], [1000, 2500], [2500, 5000], [5000, 10000], [10000, 25000], [25000, 49999.99], [50000, 50000]];
+  const ranges = [[0, 0], [0.01, 1], [1, 5], [5, 20], [20, 100], [100, 500], [500, 1000], [1000, 2500], [2500, 5000], [5000, 9999.99], [10000, 10000]];
   const hist = ranges.map(([a, b]) => { let p = 0; for (let i = 0; i < mode.n; i++) { const xb = mode.x[i] / 100; if (xb >= a && xb <= b) p += mode.wint[i] / W; } return { range: a === b ? `${a}x` : `${a}-${b}x`, oneIn: p ? Math.round(1 / p) : null }; });
   return { mode: name, cost: mode.cost, books: mode.n, nonZeroWeight: nz, rtp: +(rtp / mode.cost).toFixed(6), hitRate: +hit.toFixed(4), oneInHit: +(1 / hit).toFixed(2), stdDevPerCost: +(Math.sqrt(m2 - rtp * rtp) / mode.cost).toFixed(3), maxWinX: maxX / 100, maxWinOneIn: Math.round(1 / pMax), featureOneIn: fsP ? Math.round(1 / fsP) : null, bangerOneIn: ban ? Math.round(1 / ban) : null, rawRtpBeforeFit: +(mode.rawEv / mode.cost).toFixed(4), fitFactor: +(1 + mode.theta).toFixed(4), winRanges: hist };
 }

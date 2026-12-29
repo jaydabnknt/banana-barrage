@@ -4,7 +4,7 @@
   const W = 9, S = 10;
   // 0 Crown Banana, 1 Bunch, 2 Banana Split, 3 Peeled Banana, 4 Choco Pop, 5 Milkshake, 6 Banana Bread, 7 Green Banana, 8 Slices, 9 Wild Peel, 10 Banana Boat scatter
   const CFG = {
-    scale: 0.0112,
+    scale: 0.0224,
     buy: { cannon: 2, bonus: 60, super: 80 },
     boostCost: 1.5,
     pays: [
@@ -22,14 +22,15 @@
     weightsBoost: [6, 7, 8, 9, 10, 10, 11, 11, 11, 0.45, 0.84],
     weightsFS:    [6, 7, 8, 9, 10, 10, 11, 11, 11, 0.7, 0.45],
     weightsSecret:[6, 7, 8, 9, 1, 1, 1, 1, 1, 1.6, 0.45],
-    wildCannonBase: 0.10,
+    wildCannonBase: 0.35,
+    cannonSix: 1 / 3,      // Cannon Spins: chance the shot drops 6 Wilds (otherwise 3-5)
     wildCannonFS: 0.14,
     bonusCannon: 0.0011,
     bonusCannonBoost: 0.0055,
-    multCap: 256,
-    multCapFS: 256,
-    multCapSecret: 256,
-    maxWin: 50000,
+    multCap: 32,
+    multCapFS: 128,
+    multCapSecret: 128,
+    maxWin: 10000,
     fsAward: { 3: 8, 4: 10, 5: 15 },
     fsRetrigger: 5,
     superStartMult: 32,
@@ -116,7 +117,7 @@
     const res = { kind, wildCannon: null, bonusCannon: null, steps: [], win: 0, preCannon: g.map(c => c.slice()) };
 
     if (opts.forceWildCannon || rng() < (paid ? CFG.wildCannonBase : CFG.wildCannonFS)) {
-      const n = opts.forceWildCannon ? (rng() < 1 / 14 ? 6 : 3 + Math.floor(rng() * 3)) : [1, 1, 2, 2, 3, 4, 5][Math.floor(rng() * 7)];
+      const n = opts.forceWildCannon ? (rng() < CFG.cannonSix ? 6 : 3 + Math.floor(rng() * 3)) : [1, 1, 2, 2, 3, 4, 5][Math.floor(rng() * 7)];
       const cells = randomCells(g, n, rng, [S, W]);
       cells.forEach(p => { g[Math.floor(p / ROWS)][p % ROWS] = W; });
       res.wildCannon = cells;
@@ -138,7 +139,11 @@
     while (guard++ < 60) {
       const ev = evaluate(g);
       if (!ev.total) break;
-      const stepWin = ev.total * mult;
+      // Every win is paid in whole hundredths of the bet (Engine pays in 0.01× steps), never less than 0.01×,
+      // so each win shown is a real amount and the wins shown always add up to the round's payout.
+      let stepH = 0;
+      ev.wins.forEach(w => { w.paidH = Math.max(1, Math.round(w.amount * mult * 100)); stepH += w.paidH; });
+      const stepWin = stepH / 100;
       res.win += stepWin;
       const wildPos = ev.hit[Math.floor(rng() * ev.hit.length)];
       const next = [];

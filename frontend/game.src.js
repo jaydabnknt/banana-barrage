@@ -69,11 +69,21 @@
   let currency = URLP.currency || 'USD';
   // Amounts are shown exactly: the currency's usual decimals, plus extra digits only when a value
   // (e.g. a sub-cent win) can't be shown exactly with them. exact=false is for count-up animations.
-  function money(apiAmount, exact = true) {
-    const v = apiAmount / API_MULT, m = CUR[currency] || [currency, 2, 1];
-    const s = v.toLocaleString('en-US', { minimumFractionDigits: m[1], maximumFractionDigits: exact ? 6 : m[1] });
+  // Decimals needed to show an amount exactly: the currency's usual ones, more for sub-cent amounts (up to 6).
+  function decsFor(apiAmount) {
+    const m = CUR[currency] || [currency, 2, 1]; let d = m[1];
+    while (d < 6 && apiAmount % Math.round(API_MULT / 10 ** d) !== 0) d++;
+    return d;
+  }
+  // money(a) shows a exactly. money(a, target) is for count-up frames: it uses the target's decimals,
+  // so a sub-cent win counts up as $0.0001, $0.0002 … instead of sitting on $0.00.
+  function money(apiAmount, target) {
+    const m = CUR[currency] || [currency, 2, 1], d = decsFor(target == null ? apiAmount : target);
+    const s = (apiAmount / API_MULT).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
     return m[2] ? `${s} ${m[0]}` : `${m[0]}${s}`;
   }
+  // A count-up frame: blank until the value is above zero at the target's decimals, so no win ever reads 0.00.
+  const moneyFrame = (apiAmount, target) => { const step = API_MULT / 10 ** decsFor(target); return apiAmount >= step / 2 ? money(apiAmount, target) : ''; };
   const xFmt = x => (+x).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
   /* ---------------- symbol art ---------------- */
@@ -173,12 +183,15 @@
 
   /* ---------------- multiplier ---------------- */
   const RIPE_COLS = ['#8be66a', '#b5e04a', '#dfe23a', '#ffd21f', '#ffb81a', '#ff9a1a', '#ff7a2a', '#ff5a3c', '#ff3d6e'];
+  // The multiplier cap depends on where we are: 32x in the base game, 128x in free spins.
+  let multTop = E.CFG.multCap;
+  const setMultTop = gt => { multTop = gt === 'basegame' ? E.CFG.multCap : gt === 'banger' ? E.CFG.multCapSecret : E.CFG.multCapFS; };
   function setMult(m, pop) {
-    const lv = Math.log2(m), top = Math.log2(E.CFG.multCap);
+    const lv = Math.log2(m), top = Math.log2(multTop);
     $('badge').textContent = m + '×';
     $('badge').style.setProperty('--mcol', RIPE_COLS[Math.min(RIPE_COLS.length - 1, Math.round(lv))]);
     $('fill').style.width = (lv / top * 100) + '%';
-    $('ripeLab').textContent = m >= E.CFG.multCap ? t('maxMult') : t('nextMult', { m: m * 2 });
+    $('ripeLab').textContent = m >= multTop ? t('maxMult') : t('nextMult', { m: m * 2 });
     if (pop) { const b = $('badge'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); SND.sfx('mult', lv); }
   }
 
@@ -381,7 +394,7 @@
     return new Promise(res => {
       if (RM || ms <= 0 || toApi <= fromApi) { el.textContent = money(toApi); return res(); }
       const t0 = performance.now(), d = T(ms); let last = 0;
-      const f = now => { const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = k < 1 ? money(Math.round(fromApi + (toApi - fromApi) * e), false) : money(toApi); if (now - last > 90) { SND.sfx('tick'); last = now; } k < 1 ? requestAnimationFrame(f) : res(); };
+      const f = now => { const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = k < 1 ? moneyFrame(Math.round(fromApi + (toApi - fromApi) * e), toApi) : money(toApi); if (now - last > 90) { SND.sfx('tick'); last = now; } k < 1 ? requestAnimationFrame(f) : res(); };
       requestAnimationFrame(f);
     });
   }
@@ -390,7 +403,7 @@
     return new Promise(async res => {
       const o = $('over'); o.className = 'over' + (gold ? ' gold' : '') + (kind ? ' ' + kind : '');
       $('overH').innerHTML = h; $('overP').textContent = sub || '';
-      $('overA').textContent = amountApi == null ? '' : money(0); o.hidden = false;
+      $('overA').textContent = ''; o.hidden = false;
       let done = false; const close = () => { if (done) return; done = true; o.hidden = true; o.onclick = null; res(); };
       o.onclick = close;
       if (amountApi != null) await countUp($('overA'), 0, amountApi, Math.min(4000, 1200 + amountApi / Math.max(1, betApi()) * 6));
@@ -409,7 +422,7 @@
       const top = TIERS.filter(([m]) => x >= m).length - 1;
       const el = $('over'); el.className = 'over win' + (o.gold ? ' gold' : '');
       const titleAt = i => o.title || TIERS[Math.max(0, i)][1];
-      let tier = 0; $('overH').innerHTML = titleAt(0); $('overP').textContent = (o.sub ? o.sub + ' · ' : '') + xFmt(x) + '×'; $('overA').textContent = money(0);
+      let tier = 0; $('overH').innerHTML = titleAt(0); $('overP').textContent = (o.sub ? o.sub + ' · ' : '') + xFmt(x) + '×'; $('overA').textContent = '';
       el.hidden = false; SND.sfx('fanfare');
       const D = RM ? 300 : T(Math.min(11000, 1800 + Math.max(0, top) * 1500)), t0 = performance.now(); let done = false, fTimer = 0;
       const finish = () => {
@@ -422,7 +435,7 @@
       const step = now => {
         if (done) return;
         const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 2.2), cur = payApi * e;
-        $('overA').textContent = money(Math.round(cur), false);
+        $('overA').textContent = moneyFrame(Math.round(cur), payApi);
         const curX = x * e;
         if (!o.title && tier < top && curX >= TIERS[tier + 1][0]) {
           tier++; const h = $('overH'); h.innerHTML = TIERS[tier][1]; h.classList.remove('bump'); void h.offsetWidth; h.classList.add('bump');
@@ -565,12 +578,12 @@
     const setWin = async (h, ms = 450) => { const v = toApi(h); if (v !== shownWin) { await countUp($('win'), shownWin, v, ms); shownWin = v; } };
     const capped = events.some(e => (e.t || e.type) === 'maxWin'); // the MAX WIN screen replaces the bonus total screen
     pace = 1; spinCounter(null);
-    $('win').textContent = ''; $('msg').textContent = ''; setMult(1, false);
+    $('win').textContent = ''; $('msg').textContent = ''; setMultTop('basegame'); setMult(1, false);
     for (const rawEv of events) {
       const ev = norm(rawEv);
       switch (ev.type) {
         case 'reveal': {
-          gameType = ev.gameType; board = ev.board.map(c => c.slice()); setMult(ev.mult, false); if (gameType === 'basegame') bangerHit = false;
+          gameType = ev.gameType; setMultTop(gameType); board = ev.board.map(c => c.slice()); setMult(ev.mult, false); if (gameType === 'basegame') bangerHit = false;
           lastBoats = 0; await landBoard(board, gameType); boatCheck(gameType, new Set(Array.from({ length: REELS * ROWS }, (_, i) => i)));
           break;
         }
@@ -613,7 +626,7 @@
           const intro = secret ? t('bangerIntro', { n: ev.totalSpins, m: ev.startMult, min: E.CFG.secretMin.toLocaleString('en-US') }) : ev.startMult > 1 ? t('fsIntroStart', { n: ev.totalSpins, m: ev.startMult }) : t('fsIntro', { n: ev.totalSpins });
           await overlay(FEATURE_LABEL[ev.feature].toUpperCase().replace(' ', '<br>'), null, intro, secret, secret ? 3200 : 2600, 'wipe');
           $('fsbar').hidden = false; $('fsbar').classList.toggle('secret', secret);
-          $('fsLeft').textContent = t('spinsLeft', { f: FEATURE_LABEL[ev.feature], n: ev.totalSpins }); $('fsWin').textContent = money(0); spinCounter(ev.totalSpins);
+          $('fsLeft').textContent = t('spinsLeft', { f: FEATURE_LABEL[ev.feature], n: ev.totalSpins }); $('fsWin').textContent = ''; spinCounter(ev.totalSpins);
           break;
         }
         case 'freeSpinStart': { $('fsLeft').textContent = t('spinsLeft', { f: FEATURE_LABEL[featureName], n: ev.spinsLeft }); spinCounter(ev.spinsLeft); break; }
@@ -622,7 +635,7 @@
         case 'freeSpinEnd': {
           $('fsWin').textContent = money(toApi(ev.featureWin)); spinCounter(null);
           if (!capped) { rain(3, 1500); await bigWin(toApi(ev.featureWin), ev.featureWin / 100, { title: `${FEATURE_LABEL[ev.feature].toUpperCase().replace(' ', '<br>')}<br><small>${t('totalWin')}</small>`, gold: ev.feature === 'banger' }); }
-          $('fsbar').hidden = true; $('fsbar').classList.remove('secret'); SND.setMood('base'); setMult(1, false); pace = 1;
+          $('fsbar').hidden = true; $('fsbar').classList.remove('secret'); SND.setMood('base'); setMultTop('basegame'); setMult(1, false); pace = 1;
           break;
         }
         case 'maxWin': { rain(5, 4000); await bigWin(toApi(ev.totalWin), ev.totalWin / 100, { title: 'MAX WIN', gold: true }); maxShown = true; break; }
@@ -675,7 +688,7 @@
   }
   const BUY_INFO = {
     jaynanas: () => `Starts Jaynanas straight away: the reels land 3, 4 or 5 Scatters for ${Object.values(E.CFG.fsAward).join(', ').replace(/, (\d+)$/, ' or $1')} free spins. The multiplier carries over from spin to spin and never resets.`,
-    barrage: () => `Starts Jaynanas straight away with the multiplier already at ${E.CFG.superStartMult}×. It still doubles after every tumble, up to ${E.CFG.multCap}×.`,
+    barrage: () => `Starts Jaynanas straight away with the multiplier already at ${E.CFG.superStartMult}×. It still doubles after every tumble, up to ${E.CFG.multCapFS}×.`,
   };
   function buy(mode) {
     const cost = Math.round(betApi() * costOf(mode)), a = money(cost);
@@ -690,7 +703,7 @@
     const pays = so ? 'wins' : 'pays', bet = so ? 'play amount' : 'bet', buyW = so ? 'Play' : 'Buy', paid = so ? 'won' : 'paid';
     const v = (s, k) => +(C.pays[s][k] * C.scale).toFixed(5);
     const rows = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(s => `<tr><td><span class="sym">${svg(s)}<b>${NAMES[s]}</b></span></td><td>${v(s, 0)}×</td><td>${v(s, 1)}×</td><td>${v(s, 2)}×</td></tr>`).join('');
-    const ex = { ways: 2, mult: 4 }, exVal = v(0, 0), exWin = +(exVal * ex.ways * ex.mult).toFixed(5);
+    const ex = { ways: 2, mult: 4 }, exVal = v(0, 0), exWin = +(exVal * ex.ways * ex.mult).toFixed(5), exPaid = Math.max(1, Math.round(exWin * 100)) / 100;
     const award = Object.entries(C.fsAward).map(([n, f]) => `${n} Scatters: ${f} free spins`).join(' · ');
     const MODE_DESC = {
       base: 'A normal spin.',
@@ -703,8 +716,8 @@
     return `
       <p class="lead">Banana Barrage is a 5-reel, 4-row game with 1,024 ways to win. Winning symbols tumble away, one of them turns into a Wild, and the win multiplier doubles with every tumble.</p>
       <h3>How wins work</h3>
-      <p>A win is the same symbol on adjacent reels, starting from the leftmost reel, in any row. Each different path through those symbols counts as one way. A win ${pays} the symbol's value × the number of ways × your ${bet} × the current multiplier. Each symbol ${pays} only its highest win, and wins on different symbols are added together.</p>
-      <p class="ex">Example: 3 Crown Bananas on ${ex.ways} ways with the multiplier at ${ex.mult}× ${pays} ${exVal} × ${ex.ways} × ${ex.mult} = ${exWin}× your ${bet}.</p>
+      <p>A win is the same symbol on adjacent reels, starting from the leftmost reel, in any row. Each different path through those symbols counts as one way. A win ${pays} the symbol's value × the number of ways × your ${bet} × the current multiplier. Each win is rounded to the nearest 0.01× your ${bet} and is never less than 0.01× your ${bet}, so every win is a real amount. Each symbol ${pays} only its highest win, and wins on different symbols are added together.</p>
+      <p class="ex">Example: 3 Crown Bananas on ${ex.ways} ways with the multiplier at ${ex.mult}× ${pays} ${exVal} × ${ex.ways} × ${ex.mult} = ${exWin}×, rounded to ${exPaid}× your ${bet}.</p>
       <h3>Symbol values</h3>
       <p class="tiny2">Values are × your ${bet}, for one way at a 1× multiplier.</p>
       <table class="pt"><tr><th>Symbol</th><th>3 in a row</th><th>4 in a row</th><th>5 in a row</th></tr>${rows}</table>
@@ -715,7 +728,7 @@
       <h3>Tumbles and Wilds</h3>
       <p>After a win, the winning symbols are removed and new symbols drop in from above. One of the removed positions becomes a Wild Peel before the refill. Tumbles keep going until a drop has no wins.</p>
       <h3>Multiplier</h3>
-      <p>The multiplier starts at 1× and doubles after every tumble: 1×, 2×, 4×, 8× and so on, up to ${C.multCap}×. In the base game it goes back to 1× at the start of each spin. If a spin starts a bonus, the multiplier reached on that spin carries into the bonus, and during free spins it never resets.</p>
+      <p>The multiplier starts at 1× and doubles after every tumble: 1×, 2×, 4×, 8× and so on, up to ${C.multCap}× in the base game and ${C.multCapFS}× in free spins. In the base game it goes back to 1× at the start of each spin. If a spin starts a bonus, the multiplier reached on that spin carries into the bonus, and during free spins it never resets.</p>
       <h3>Cannons</h3>
       <p><b>Wild Cannon:</b> can fire on any spin and adds 1 to 5 Wild Peels to the reels before they ${so ? 'are counted' : 'pay'}.</p>
       <p><b>Bonus Cannon:</b> can fire on base game spins and adds Scatters until there are 3, 4 or 5 on the reels, starting Jaynanas.</p>

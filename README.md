@@ -1,6 +1,6 @@
 # Banana Barrage
 
-A banana-themed 5×4, 1,024-ways tumble slot for Stake Engine. Every tumble doubles the ripeness multiplier (up to 256×). There are Wild and Bonus Cannons, Jaynanas free spins, Barrage Spins, Feature Spins and the hidden Banana Banger. Every mode returns 96.00% and has a 50,000× max win.
+A banana-themed 5×4, 1,024-ways tumble slot for Stake Engine. Every tumble doubles the multiplier (up to 32× in the base game, 128× in free spins). There are Wild and Bonus Cannons, Jaynanas free spins, Barrage Spins, Feature Spins and the hidden Banana Banger. Every mode returns 96.00% and has a 10,000× max win.
 
 Version 1.5.0. The art is all drawn in code (SVG and canvas) and the game makes no external requests.
 
@@ -27,7 +27,7 @@ Version 1.5.0. The art is all drawn in code (SVG and canvas) and the game makes 
 
 ## Modes
 
-All modes: 96.00% RTP · 50,000× max win. The max win gets more likely the more a mode costs.
+All modes: 96.00% RTP · 10,000× max win. The max win gets more likely the more a mode costs.
 
 | Mode | Cost | What it does | Max win |
 |---|---|---|---|
@@ -36,6 +36,34 @@ All modes: 96.00% RTP · 50,000× max win. The max win gets more likely the more
 | `cannon` | 2× | Cannon Spins switch: the Wild Cannon fires on every spin (3–6 Wilds) | 1 in 4.1M |
 | `jaynanas` | 60× | Instant Jaynanas | 1 in 308k |
 | `barrage` | 80× | Instant Jaynanas starting at 32× | 1 in 157k |
+
+## What changed in v1.6.1
+
+**No more "$0.00" wins.**
+- **The bug:** each tumble win was rounded to the nearest 0.01× of the bet, and the smallest wins were worth less than that. About 27% of symbol wins were stored as 0, so the game showed real winning combinations as "+$0.00". About 6% of base spins showed a win but paid nothing.
+- **The fix in the math:** every win is now paid in 0.01× steps with a minimum of 0.01×, so every win shown is a real amount and the wins shown add up exactly to the payout. `validate.js` now fails on any zero win and on wins that don't add up.
+- **The fix in the display:** amounts below a cent show as many decimals as they need, so a $0.01 bet's smallest win reads $0.0001. Count-up animations use the final amount's decimals and never show a zero.
+
+**Max win 10,000× (was 50,000×), with a stronger base game.**
+- The return that was reserved for wins over 10,000× now goes to everyday wins:
+  - Symbol values are doubled.
+  - The base-game multiplier caps at 32×; it's 128× in free spins.
+  - The Wild Cannon fires on 35% of base spins (was 10%).
+  - Cannon Spins drop 6 Wilds on 1 in 3 spins (otherwise 3–5).
+- Base game results:
+  - A 1–5× win comes about 1 spin in 10 (was 1 in 24).
+  - A 5–20× win comes about 1 in 30 (was 1 in 48).
+  - Jaynanas comes about 1 in 313 (was 1 in 383).
+- Every mode is still 96.00%. Chance of the max win:
+
+  | Mode | Max win |
+  |---|---|
+  | Base | 1 in 7.6M |
+  | Feature Spins | 1 in 4.9M |
+  | Cannon Spins | 1 in 4.1M |
+  | Jaynanas | 1 in 358k |
+  | Barrage Spins | 1 in 174k |
+- During free spins the multiplier meter now shows the free-spin cap (it always showed the base cap).
 
 ## What changed in v1.6
 
