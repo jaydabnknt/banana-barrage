@@ -33,7 +33,7 @@
         if (g === 'base' && !res.bonusCannon && res.initialScatters >= C.secretTrigger && featureName === 'banger') push({ t: 'bangerLanded', n: res.initialScatters });
         for (const st of res.steps) {
           cum += st.stepWin;
-          push({ t: 'win', m: st.mult, w: st.wins.map(w => [CODE[w.sym], w.len, w.ways, h(w.amount * st.mult)]), p: st.hit, x: st.wildPos, tw: tot() });
+          push({ t: 'win', m: st.mult, w: st.wins.map(w => [CODE[w.sym], w.len, w.ways, w.paidH]), p: st.hit, x: st.wildPos, tw: tot() });
           push({ t: 'tumble', n: st.next.map((col, r) => col.slice(0, st.dropped[r]).map(s => CODE[s]).join('')), x: st.wildPos, m: Math.min(st.mult * 2, cap) });
         }
         push({ t: 'spinEnd', n: res.scatters, sw: h(res.win), tw: tot() });

@@ -44,7 +44,11 @@ const err = (m, s) => { if (fail.length < 30) fail.push(`${m}: ${s}`); };
           hit = e.p;
           for (const p of e.p) if (board[Math.floor(p / ROWS)][p % ROWS] === 'S') { err(m.name, `book ${b.id} scatter in win`); bad++; }
           if (!e.p.includes(e.x)) { err(m.name, `book ${b.id} wild not on a winning cell`); bad++; }
-          if (e.tw < lastTotal) { err(m.name, `book ${b.id} total went down`); bad++; } lastTotal = e.tw;
+          if (e.tw < lastTotal) { err(m.name, `book ${b.id} total went down`); bad++; }
+          // every win shown must be a real amount (at least 0.01x) and the wins shown must add up to the running total
+          let sum = 0; for (const w of e.w) { if (!Number.isInteger(w[3]) || w[3] < 1) { err(m.name, `book ${b.id} shows a win of ${w[3] / 100}x`); bad++; } sum += w[3]; }
+          if (e.tw !== Math.min(lastTotal + sum, 1000000)) { err(m.name, `book ${b.id} wins shown (${lastTotal}+${sum}) != total ${e.tw}`); bad++; }
+          lastTotal = e.tw;
         } else if (e.t === 'tumble') {
           const next = [];
           for (let r = 0; r < REELS; r++) {
@@ -53,7 +57,9 @@ const err = (m, s) => { if (fail.length < 30) fail.push(`${m}: ${s}`); };
             next.push(col);
           }
           board = next;
+        } else if (e.t === 'bangerGuarantee') { lastTotal = e.tw;
         } else if (e.t === 'finalWin') {
+          if (e.a !== lastTotal) { err(m.name, `book ${b.id} payout ${e.a} != wins shown ${lastTotal}`); bad++; }
           if (e.a !== b.payoutMultiplier) { err(m.name, `book ${b.id} finalWin ${e.a} != payout ${b.payoutMultiplier}`); bad++; }
         }
       }
